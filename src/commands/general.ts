@@ -232,9 +232,8 @@ export const generalCommands: Command[] = [
     category: 'general',
     description: 'Activar/desactivar lectura automática de mensajes',
     usage: '.spam autoread <on|off>',
-    minArgs: 1,
     run: async (ctx) => {
-      const mode = ctx.args[0].toLowerCase();
+      const mode = (ctx.args[0] ?? '').toLowerCase();
       if (!['on', 'off', 'si', 'no'].includes(mode)) {
         return ctx.reply(
           `${E.eye} Lectura automática: *${store.settings.autoRead ? 'activada' : 'desactivada'}*\n\n` +
