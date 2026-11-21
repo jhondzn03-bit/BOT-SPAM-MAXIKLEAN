@@ -3,7 +3,9 @@ import {
   fetchLatestBaileysVersion,
   makeWASocket,
   useMultiFileAuthState,
+  type BinaryNode,
   type WAMessage,
+  type WAMessageKey,
   type WASocket,
 } from '@whiskeysockets/baileys';
 import { randomInt } from 'node:crypto';
@@ -28,6 +30,52 @@ const silentLogger = pino({ level: 'silent' });
 let pairingRequested = false;
 let handler: Handler | undefined;
 let currentSock: WASocket | undefined;
+
+/**
+ * Marca como leído enviando el receipt directamente.
+ * `sock.readMessages()` cambia a `read-self` si el número tiene limitada la
+ * privacidad de confirmaciones de lectura; aquí forzamos `read` para que el
+ * remitente vea los dos check azules igual que en WhatsApp Web.
+ */
+async function forceRead(sock: WASocket, keys: WAMessageKey[]): Promise<void> {
+  const buckets = new Map<string, { jid: string; participant?: string; ids: string[] }>();
+
+  for (const key of keys) {
+    if (key.fromMe || !key.remoteJid || !key.id) continue;
+    const bucketKey = `${key.remoteJid}:${key.participant ?? ''}`;
+    const bucket = buckets.get(bucketKey) ?? {
+      jid: key.remoteJid,
+      participant: key.participant ?? undefined,
+      ids: [],
+    };
+    bucket.ids.push(key.id);
+    buckets.set(bucketKey, bucket);
+  }
+
+  for (const { jid, participant, ids } of buckets.values()) {
+    const node: BinaryNode = {
+      tag: 'receipt',
+      attrs: {
+        id: ids[0],
+        type: 'read',
+        t: Math.floor(Date.now() / 1000).toString(),
+        to: jid,
+        ...(participant ? { participant } : {}),
+      },
+      content:
+        ids.length > 1
+          ? [
+              {
+                tag: 'list',
+                attrs: {},
+                content: ids.slice(1).map((id) => ({ tag: 'item', attrs: { id } })),
+              },
+            ]
+          : undefined,
+    };
+    await sock.sendNode(node);
+  }
+}
 
 /**
  * Solicita un código NUMÉRICO de 8 dígitos.
@@ -125,12 +173,14 @@ async function connect(state: AuthState, saveCreds: SaveCreds, version: [number,
   sock.ev.on('creds.update', saveCreds);
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
+    // "append" también son mensajes nuevos que llegaron mientras el bot estaba
+    // reconectando; antes se ignoraban y por eso no se marcaban como leídos.
+    if (type !== 'notify' && type !== 'append') return;
     for (const msg of messages as WAMessage[]) {
-      // Lectura automática: marca como leído apenas llega el mensaje.
+      // Lectura automática: receipt directo, sin depender de la privacidad del número.
       if (!msg.key.fromMe && store.settings.autoRead) {
-        void sock.readMessages([msg.key]).catch(() => {
-          /* algunos chats no permiten recibo de lectura */
+        void forceRead(sock, [msg.key]).catch((err) => {
+          logger.debug({ err }, 'No se pudo enviar recibo de lectura');
         });
       }
       if (handler) void handler.handle(msg);
