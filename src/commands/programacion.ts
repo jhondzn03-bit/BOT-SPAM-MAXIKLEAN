@@ -160,12 +160,36 @@ export const programacionCommands: Command[] = [
     aliases: ['uncancel', 'desprogramar'],
     category: 'general',
     description: 'Cancelar una campaña programada',
-    usage: '.spam cancelar <id_programacion>',
+    usage: '.spam cancelar <id|todos|1>',
     minArgs: 1,
     run: async (ctx) => {
-      const id = ctx.args[0];
-      const item = store.listScheduled().find((s) => s.id.toLowerCase() === id.toLowerCase() || s.campaignId.toLowerCase() === id.toLowerCase());
-      if (!item) return ctx.reply(`${E.cross} No encontré esa programación.`);
+      const key = ctx.args[0];
+      const list = store.listScheduled();
+      if (!list.length) return ctx.reply(`${E.warn} No hay programaciones para cancelar.`);
+
+      const lower = key.toLowerCase();
+      if (['todos', 'todo', 'all', '*'].includes(lower)) {
+        for (const item of list) {
+          store.removeScheduled(item.id);
+          store.audit('cancelar', `Programación ${item.id} cancelada (todas)`, 'sistema');
+        }
+        await ctx.react(E.check);
+        return ctx.reply(`${E.check} ${list.length} programación(es) cancelada(s).`);
+      }
+
+      const asIndex = /^\d+$/.test(key) ? Number(key) : undefined;
+      const item =
+        asIndex !== undefined && asIndex > 0
+          ? list[asIndex - 1]
+          : list.find((s) => s.id.toLowerCase() === lower || s.campaignId.toLowerCase() === lower);
+
+      if (!item) {
+        return ctx.reply(
+          `${E.cross} No encontré esa programación.\n\n${scheduledMenu(list)}\n\n` +
+            `▸ Usa \`.spam cancelar <id>\`, \`.spam cancelar 1\` o \`.spam cancelar todos\`.`,
+        );
+      }
+
       store.removeScheduled(item.id);
       store.audit('cancelar', `Programación ${item.id} cancelada y eliminada`, 'sistema');
       await ctx.react(E.check);

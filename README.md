@@ -195,7 +195,7 @@ Todos los comandos usan el prefijo `.spam` (configurable con `BOT_PREFIX`).
 | `.spam ajustes 1500 0` | Retardo y sin límite diario |
 | `.spam autoread on\|off` | Leer mensajes automáticamente |
 | `.spam programados` | Ver campañas programadas |
-| `.spam cancelar <id>` | Cancelar una programación |
+| `.spam cancelar <id\|todos\|1>` | Cancelar programación(es) por ID, todas o por número de lista |
 | `.spam enviar <id>` | Enviar campaña a grupos autorizados |
 | `.spam detener` | 🛑 **Detener todos los envíos** (manuales y programados) |
 | `.spam reanudar` | ✅ Reanudar los envíos |

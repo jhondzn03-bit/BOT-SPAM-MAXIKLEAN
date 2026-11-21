@@ -59,7 +59,7 @@ export function mainMenu(totalGroups: number, authorized: number, totalCampaigns
     `▸ ${P} reintentar [id]       Permitir reenvio`,
     `▸ ${P} autoread on|off       Leer mensajes automaticamente`,
     `▸ ${P} programados            Ver programaciones`,
-    `▸ ${P} cancelar <id>          Cancelar programacion`,
+    `▸ ${P} cancelar <id|todos>    Cancelar programacion`,
     `▸ ${P} campanas               Listar campanas`,
     `▸ ${P} enviar <id>             Enviar a grupos autorizados`,
     `▸ ${P} detener                Detener TODOS los envios`,
