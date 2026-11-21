@@ -1,7 +1,7 @@
 import type { WAMessage, WASocket } from '@whiskeysockets/baileys';
 import { findCommand } from '../commands';
 import { config } from '../config';
-import { THEME } from '../config/theme';
+import { THEME, fromBold } from '../config/theme';
 import { store } from '../storage/Store';
 import type { CommandContext } from '../types';
 import { digits, messageText, senderJid } from '../utils/helpers';
@@ -15,8 +15,15 @@ export class Handler {
 
   async handle(msg: WAMessage): Promise<void> {
     if (msg.key.fromMe) return;
-    const text = messageText(msg).trim();
-    if (!text.startsWith(config.prefix)) return;
+    const rawText = messageText(msg).trim();
+    if (!rawText) return;
+
+    // Normaliza SOLO prefijo + comando para aceptar la tipografía del menú.
+    // El resto del mensaje se conserva exactamente como fue escrito (anuncios,
+    // saltos de línea, espacios), igual que en Capibara.
+    const chars = [...rawText];
+    const head = fromBold(rawText);
+    if (!head.startsWith(config.prefix)) return;
 
     const jid = senderJid(msg);
     if (!jid) return;
@@ -30,12 +37,13 @@ export class Handler {
       return;
     }
 
-    const withoutPrefix = text.slice(config.prefix.length);
-    // Conserva el texto posterior al comando EXACTAMENTE como fue escrito
-    // (incluye saltos de línea, espacios y párrafos). Solo separa el comando.
-    const parsed = withoutPrefix.match(/^\s*(\S+)\s?([\s\S]*)$/);
-    const rawCommand = (parsed?.[1] ?? '').toLowerCase();
-    const rawArgs = parsed?.[2] ?? '';
+    const prefixLen = [...config.prefix].length;
+    const parsed = head.slice(prefixLen).match(/^(\s*)(\S+)(\s?)([\s\S]*)$/);
+    const rawCommand = (parsed?.[2] ?? '').toLowerCase();
+    const consumed = parsed
+      ? [...parsed[1]].length + [...parsed[2]].length + parsed[3].length
+      : 0;
+    const rawArgs = chars.slice(prefixLen + consumed).join('');
     const parts = rawArgs.trim().split(/\s+/).filter(Boolean);
     const command = rawCommand ? findCommand(rawCommand) : findCommand('menu');
 

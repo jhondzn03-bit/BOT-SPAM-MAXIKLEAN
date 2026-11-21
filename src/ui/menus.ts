@@ -9,71 +9,72 @@ const E = THEME.emoji;
 const LINE = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
 const LINE_SHORT = '━━━━━━━━━━━━━━━━━━━━━━';
 
-/** Atajo: toda la decoración usa la misma tipografía negrita del nombre. */
-const B = toBold;
-
 /**
  * Menú único de ayuda. Incluye el estado y TODOS los comandos en un solo
  * mensaje: `.spam ayuda` responde una sola vez (antes enviaba dos).
  *
- * La tipografía decorativa (matemática negrita) se aplica a títulos y textos.
- * Los comandos se dejan en ASCII normal para que se puedan copiar y escribir.
+ * TODO el menú usa la misma tipografía negrita matemática que el nombre del
+ * bot (incluidos los comandos). El dispatcher normaliza esa tipografía, así
+ * que `.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚` funciona exactamente igual que `.spam ayuda`.
  */
 export function mainMenu(totalGroups: number, authorized: number, totalCampaigns: number): string {
-  return [
+  const lines = [
     `╭${LINE}╮`,
     `┃      ${THEME.name}      ┃`,
-    `┃   ${B('centro de ayuda')}   ┃`,
+    '┃   centro de ayuda   ┃',
     `╠${LINE}╣`,
-    `┃  ${E.sparkle} ${B('ESTADO GENERAL')}`,
-    `┃  ${E.chart} ${B('Grupos')}: ${totalGroups}  ${E.check} ${B('Autorizados')}: ${authorized}`,
-    `┃  ${E.mail} ${B('Campanas')}: ${totalCampaigns}`,
+    `┃  ${E.sparkle} ESTADO GENERAL`,
+    `┃  ${E.chart} Grupos: ${totalGroups}  ${E.check} Autorizados: ${authorized}`,
+    `┃  ${E.mail} Campanas: ${totalCampaigns}`,
     `╠${LINE}╣`,
-    `┃  ${E.pin} ${B('DESTINOS')}`,
-    `▸ ${P} unir <link|codigo>       ${B('Unirse a un grupo')}`,
-    `▸ ${P} grupos                  ${B('Listar grupos registrados')}`,
-    `▸ ${P} grupo add <jid>          ${B('Registrar un grupo')}`,
-    `▸ ${P} grupo remove <jid>       ${B('Eliminar un grupo')}`,
-    `▸ ${P} grupo info <jid>         ${B('Informacion del grupo')}`,
-    `▸ ${P} grupo verificar <jid>    ${B('Verificar membresia')}`,
-    `▸ ${P} grupo seleccionar <jid>  ${B('Seleccionar/deseleccionar')}`,
-    `▸ ${P} grupo autorizar <jid>    ${B('Autorizar envios')}`,
-    `▸ ${P} autorizar todos          ${B('Autorizar TODOS los grupos')}`,
-    `▸ ${P} grupo excluir <jid>      ${B('Excluir de campanas')}`,
+    `┃  ${E.pin} DESTINOS`,
+    `▸ ${P} unir <link|codigo>       Unirse a un grupo`,
+    `▸ ${P} grupos                  Listar grupos registrados`,
+    `▸ ${P} grupo add <jid>          Registrar un grupo`,
+    `▸ ${P} grupo remove <jid>       Eliminar un grupo`,
+    `▸ ${P} grupo info <jid>         Informacion del grupo`,
+    `▸ ${P} grupo verificar <jid>    Verificar membresia`,
+    `▸ ${P} grupo seleccionar <jid>  Seleccionar/deseleccionar`,
+    `▸ ${P} grupo autorizar <jid>    Autorizar envios`,
+    `▸ ${P} autorizar todos          Autorizar TODOS los grupos`,
+    `▸ ${P} grupo excluir <jid>      Excluir de campanas`,
     `╠${LINE}╣`,
-    `┃  ${E.mail} ${B('ANUNCIOS')}`,
-    `▸ ${P} msg <texto>             ${B('Crear anuncio de texto')}`,
-    `▸ ${P} imagen|img|foto [texto] ${B('Imagen + texto')}`,
-    `▸ ${P} video [texto]           ${B('Anuncio con video')}`,
-    `▸ ${P} audio                   ${B('Anuncio con audio')}`,
-    `▸ ${P} documento [texto]       ${B('Anuncio con documento')}`,
-    `▸ ${P} sticker                 ${B('Anuncio con sticker')}`,
-    `▸ ${P} editar <id> <texto>     ${B('Editar texto de campana')}`,
-    `▸ ${P} previsualizar <id>      ${B('Previsualizar anuncio')}`,
-    `▸ ${P} guardar <id> <nombre>   ${B('Guardar campana')}`,
-    `▸ ${P} boton <id> <texto> <url> ${B('Boton CTA')}`,
-    `▸ ${P} vista <id> on|off      ${B('Vista previa de link')}`,
+    `┃  ${E.mail} ANUNCIOS`,
+    `▸ ${P} msg <texto>             Crear anuncio de texto`,
+    `▸ ${P} imagen|img|foto [texto] Imagen + texto`,
+    `▸ ${P} video [texto]           Anuncio con video`,
+    `▸ ${P} audio                   Anuncio con audio`,
+    `▸ ${P} documento [texto]       Anuncio con documento`,
+    `▸ ${P} sticker                 Anuncio con sticker`,
+    `▸ ${P} editar <id> <texto>     Editar texto de campana`,
+    `▸ ${P} previsualizar <id>      Previsualizar anuncio`,
+    `▸ ${P} guardar <id> <nombre>   Guardar campana`,
+    `▸ ${P} boton <id> <texto> <url> Boton CTA`,
+    `▸ ${P} vista <id> on|off      Vista previa de link`,
     `╠${LINE}╣`,
-    `┃  ${E.gear} ${B('GENERAL')}`,
-    `▸ ${P} programar <id> <+2h>   ${B('Programar envio')}`,
-    `▸ ${P} repetir <id|todos> 3m  ${B('Enviar cada 3 minutos')}`,
-    `▸ ${P} ajustes 1500 0 120000 ${B('Retardo / limite / anti-duplicados')}`,
-    `▸ ${P} reintentar [id]       ${B('Permitir reenvio')}`,
-    `▸ ${P} autoread on|off       ${B('Leer mensajes automaticamente')}`,
-    `▸ ${P} programados            ${B('Ver programaciones')}`,
-    `▸ ${P} cancelar <id>          ${B('Cancelar programacion')}`,
-    `▸ ${P} campanas               ${B('Listar campanas')}`,
-    `▸ ${P} enviar <id>             ${B('Enviar a grupos autorizados')}`,
-    `▸ ${P} detener                ${B('Detener TODOS los envios')}`,
-    `▸ ${P} reanudar               ${B('Volver a enviar')}`,
-    `▸ ${P} enviados [id]          ${B('Contar mensajes enviados')}`,
-    `▸ ${P} estado                 ${B('Estado del sistema')}`,
-    `▸ ${P} ayuda                  ${B('Este menu')}`,
+    `┃  ${E.gear} GENERAL`,
+    `▸ ${P} programar <id> <+2h>   Programar envio`,
+    `▸ ${P} repetir <id|todos> 3m  Enviar cada 3 minutos`,
+    `▸ ${P} ajustes 1500 0 120000 Retardo / limite / anti-duplicados`,
+    `▸ ${P} reintentar [id]       Permitir reenvio`,
+    `▸ ${P} autoread on|off       Leer mensajes automaticamente`,
+    `▸ ${P} programados            Ver programaciones`,
+    `▸ ${P} cancelar <id>          Cancelar programacion`,
+    `▸ ${P} campanas               Listar campanas`,
+    `▸ ${P} enviar <id>             Enviar a grupos autorizados`,
+    `▸ ${P} detener                Detener TODOS los envios`,
+    `▸ ${P} reanudar               Volver a enviar`,
+    `▸ ${P} enviados [id]          Contar mensajes enviados`,
+    `▸ ${P} estado                 Estado del sistema`,
+    `▸ ${P} ayuda                  Este menu`,
     `╰${LINE}╯`,
     '',
-    `${E.brand} ${B('usa con responsabilidad y consentimiento')}`,
-    `${E.lock} ${B('los envios requieren grupos autorizados')}`,
-  ].join('\n');
+    `${E.brand} usa con responsabilidad y consentimiento`,
+    `${E.lock} los envios requieren grupos autorizados`,
+  ];
+
+  // Una sola pasada: toda la letra queda igual a la del nombre del bot.
+  return toBold(lines.join('\n'));
 }
 
 /** Lista de grupos. */

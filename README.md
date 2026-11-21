@@ -56,6 +56,7 @@ actualización y solución de problemas:** [CLONAR.md](CLONAR.md)
 - 🔄 **Reconexión automática** ante caídas de conexión.
 - 👁️ **Lectura automática**: marca como leídos los mensajes que llegan (`.spam autoread on|off`).
 - 🧾 **Ayuda en un solo mensaje**: `.spam ayuda` devuelve **un único menú** con el estado y todos los comandos (no envía dos mensajes).
+- ✨ **Tipografía del nombre en todo el menú**: la letra negrita matemática es la misma de **𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕**. Puedes copiar los comandos tal como aparecen (`.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚`) o escribirlos normal (`.spam ayuda`): funcionan igual, con la misma lógica que Capibara.
 
 ---
 

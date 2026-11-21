@@ -59,6 +59,24 @@ export function toBold(text: string): string {
   return [...text].map((c) => map[c] ?? c).join('');
 }
 
+/**
+ * Convierte tipografía decorativa (negrita, cursiva o script) de vuelta a ASCII.
+ * Se usa en el dispatcher para que los comandos del menú decorado funcionen
+ * exactamente igual que si se escribieran normal: `.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚` → `.spam ayuda`.
+ * Cada carácter decorativo se convierte en UN solo carácter ASCII, así que el
+ * índice de posiciones se mantiene intacto.
+ */
+export function fromBold(text: string): string {
+  const reverse = new Map<string, string>();
+  const ascii = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  for (const c of ascii) {
+    reverse.set(toBold(c), c);
+    reverse.set(toItalic(c), c);
+    reverse.set(toScript(c), c);
+  }
+  return [...text].map((c) => reverse.get(c) ?? c).join('');
+}
+
 /** Convierte texto a cursiva matemática Unicode. */
 export function toItalic(text: string): string {
   const map: Record<string, string> = {
