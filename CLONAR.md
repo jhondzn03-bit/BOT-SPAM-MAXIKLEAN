@@ -1,51 +1,107 @@
-# 📥 Cómo clonar y arrancar el bot
+# 📥 Cómo clonar y arrancar 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕
 
-> ⚠️ **La sesión de WhatsApp NO va en el repo** (por seguridad). En cada dispositivo
-> nuevo hay que vincular con el código de 8 dígitos.
-> **Nunca subas** `.env`, `auth_info/` ni `storage/*.json` a GitHub: ya están en `.gitignore`.
+Guía completa para instalar el bot desde cero en **Termux (Android)**, **Windows**,
+**macOS** o **Linux**. Al final tendrás el bot vinculado a tu WhatsApp y respondiendo
+comandos con el prefijo `.spam`.
+
+> ⚠️ **Seguridad:** la sesión de WhatsApp **no va en el repo**. Nunca subas
+> `.env`, `auth_info/`, `codigo-vinculacion.txt`, `*.log` ni `storage/*.json`.
+> Todos ya están excluidos en `.gitignore`.
 
 ---
 
-## 1. Clonar
+## ✅ Requisitos
+
+| Requisito | Termux | Windows / Mac / Linux |
+|---|---|---|
+| Node.js **20+** | `pkg install nodejs git` | Descargar de <https://nodejs.org> |
+| Git | `pkg install git` | Incluido / `apt install git` |
+| Cuenta de GitHub | — | — |
+| WhatsApp en el celular | Necesario para vincular | Necesario para vincular |
+
+Comprueba la versión antes de seguir:
+
+```bash
+node --version    # debe ser v20 o superior
+git --version
+npm --version
+```
+
+---
+
+## 1️⃣ Clonar el repositorio
 
 ```bash
 git clone https://github.com/jhondzn03-bit/BOT-SPAM-MAXIKLEAN.git
 cd BOT-MAXIKLEAN
 ```
 
-## 2. Instalar dependencias y configurar
+> El repo es **privado**: si Git te pide usuario/contraseña, usa tu usuario de
+> GitHub y un **Personal Access Token** como contraseña (no tu contraseña normal).
+
+## 2️⃣ Instalar dependencias y dar permisos
 
 ```bash
 npm install
+chmod +x ver-codigo.sh ver-qr.sh
+```
+
+## 3️⃣ Crear y editar el archivo de configuración
+
+```bash
 cp .env.example .env
 nano .env
 ```
 
-Deja estos valores en `.env`:
+Valores mínimos que debes revisar:
 
 ```env
-BOT_PHONE_NUMBER=5215512345678   # número del bot: código de país + número, sin + ni espacios
-OWNER_NUMBER=5215512345678       # tu número: único que puede mandar comandos
-PROOF_NUMBER=5215512345678       # recibe la imagen de comprobante de cada envío
-EPHEMERAL_SESSION=true             # true = no guardar sesión (modo prueba)
+BOT_PREFIX=.spam
+BOT_PHONE_NUMBER=639759420288   # número del bot: código de país + número, sin + ni espacios
+OWNER_NUMBER=639759420288       # tu número: único que puede mandar comandos
+BOT_BROWSER_NAME=MaxiClean
+EPHEMERAL_SESSION=true
 ```
 
-> En `nano`: muevete con las flechas, edita, guarda con `Ctrl+O` + `Enter` y sal con `Ctrl+X`.
+| Variable | Qué hace |
+|---|---|
+| `BOT_PREFIX` | Prefijo de comandos (`.spam`, `.bot`, etc.) |
+| `BOT_PHONE_NUMBER` | Número que recibe el código de vinculación de 8 dígitos |
+| `OWNER_NUMBER` | Número autorizado para enviar comandos al bot |
+| `PROOF_NUMBER` | Número que recibe el comprobante de cada envío (vacío = desactivado) |
+| `BOT_BROWSER_NAME` | Nombre del dispositivo vinculado en WhatsApp |
+| `EPHEMERAL_SESSION=true` | **No guarda sesión**: se vincula de nuevo en cada arranque |
+| `EPHEMERAL_SESSION=false` | Conserva `auth_info/` para no volver a vincular |
+| `REQUIRE_GROUP_AUTHORIZATION=true` | Solo envía a grupos autorizados |
+| `SEND_DELAY_MS` | Retardo entre envíos (mínimo 1500 ms) |
 
-## 3. Vincular WhatsApp
+> En `nano`: muévete con las flechas, guarda con `Ctrl+O` + `Enter` y sal con `Ctrl+X`.
+
+💡 **Modo prueba:** con `EPHEMERAL_SESSION=true` el bot no deja sesión en disco.
+Cuando quieras dejarlo fijo, cámbialo a `false`.
+
+## 4️⃣ Verificar que compile
 
 ```bash
-npx tsx src/index.ts
+npm run typecheck
 ```
 
-Aparecerá algo así:
+Si no muestra errores, sigue al paso 5.
 
+## 5️⃣ Vincular WhatsApp
+
+```bash
+npm start
 ```
+
+Verás algo así:
+
+```text
 🔐 ✨ CÓDIGO DE VINCULACIÓN (8 DÍGITOS)
         1234-5678
 ```
 
-Si no lo viste o ya cambió:
+También se guarda en `codigo-vinculacion.txt`. Si no lo viste o ya cambió:
 
 ```bash
 bash ver-codigo.sh
@@ -54,12 +110,36 @@ bash ver-codigo.sh
 En el celular donde está el número del bot:
 
 **WhatsApp → ⋮ → Dispositivos vinculados → Vincular con número de teléfono**
+
 → escribe los **8 dígitos sin guion ni espacios** (ej. `12345678`).
 
-⚠️ Si WhatsApp dice *"este dispositivo no se pudo vincular"*, elimina un dispositivo
-viejo de **Dispositivos vinculados** y vuelve a intentar. **No reinicies el bot mientras vinculas.**
+Si el código numérico no funciona, aparece un **QR de respaldo** en consola:
 
-## 4. Dejarlo corriendo en segundo plano
+```bash
+bash ver-qr.sh
+```
+
+> ⚠️ No reinicies el bot mientras estás vinculando. Si WhatsApp dice
+> *"este dispositivo no se pudo vincular"*, elimina un dispositivo viejo en
+> **Dispositivos vinculados** (WhatsApp permite 4) y vuelve a intentar.
+
+## 6️⃣ Prueba rápida
+
+Manda desde tu número (el de `OWNER_NUMBER`):
+
+```text
+.spam ayuda
+```
+
+Debe responder **un solo mensaje** con el menú completo decorado. También prueba:
+
+```text
+.spam grupos
+.spam estado
+.spam enviados
+```
+
+## 7️⃣ Dejarlo corriendo en segundo plano
 
 ```bash
 setsid nohup npm start > bot.log 2>&1 < /dev/null &
@@ -72,38 +152,65 @@ ps -ef | grep src/index.ts | grep -v grep
 tail -f bot.log
 ```
 
-## 5. Probar desde WhatsApp
+Para apagarlo:
 
-Manda desde tu número (el de `OWNER_NUMBER`):
-
-```text
-.spam ayuda
-.spam grupos
-.spam enviados
+```bash
+pkill -f 'src/index.ts'
 ```
 
 ---
 
-## En Windows / Mac / Linux
+## 🧭 Flujo básico de una campaña
 
-Igual que arriba, pero instala **Node.js 20+** desde <https://nodejs.org> y omite
-los comandos de Termux (`pkg install`). Todo lo demás es idéntico.
+```text
+.spam unir <link-del-grupo>
+.spam grupos
+.spam grupo autorizar <jid>       ← consentimiento del grupo
+.spam msg Tu anuncio aquí
+.spam previsualizar <id>
+.spam enviar <id>
+.spam enviados
+```
 
-## Comandos útiles
+Todos los comandos y sus descripciones están en `.spam ayuda`.
 
-| Comando | Para qué sirve |
-|---|---|
-| `bash ver-codigo.sh` | Ver el código de vinculación vigente |
-| `bash ver-qr.sh` | Ver el QR de respaldo |
-| `tail -f bot.log` | Ver la actividad en vivo |
-| `pkill -f 'src/index.ts'` | Apagar el bot |
-| `npm run typecheck` | Revisar errores de TypeScript |
+---
 
-## Actualizar el bot
+## 🔄 Actualizar el bot
 
 ```bash
+cd BOT-MAXIKLEAN
 git pull
 npm install
 pkill -f 'src/index.ts'
 setsid nohup npm start > bot.log 2>&1 < /dev/null &
 ```
+
+---
+
+## 🛠️ Solución de problemas
+
+| Síntoma | Solución |
+|---|---|
+| `node --version` menor a 20 | Actualiza Node.js (`pkg upgrade nodejs` o desde nodejs.org) |
+| `npm install` falla | Borra `node_modules/` y `package-lock.json`, vuelve a intentar |
+| No aparece el código | Espera unos segundos y corre `bash ver-codigo.sh` |
+| El código expiró | Reinicia el bot: se genera uno nuevo |
+| "No se pudo vincular" | Elimina un dispositivo vinculado viejo y vuelve a intentar |
+| El bot no responde | Revisa `tail -f bot.log` y confirma que `OWNER_NUMBER` es tu número |
+| Se cierra solo | Revisa el log; con `EPHEMERAL_SESSION=true` es normal tener que revincular |
+| `pkill` no lo apaga | Busca el PID con `ps -ef | grep tsx` y usa `kill -9 <PID>` |
+
+---
+
+## 🖥️ En Windows / Mac / Linux
+
+Igual que arriba, pero:
+
+1. Instala **Node.js 20+** desde <https://nodejs.org>.
+2. Omite los comandos de Termux (`pkg install ...`).
+3. En Windows usa PowerShell o Git Bash para los comandos `bash ver-*.sh`.
+4. Para dejarlo en segundo plano usa `npm start` en una terminal separada, o un
+   gestor de procesos (PM2, systemd, etc.).
+
+Todo lo demás es idéntico.

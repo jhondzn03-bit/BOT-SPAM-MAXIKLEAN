@@ -10,6 +10,37 @@
 
 ---
 
+## 📥 Cómo clonarlo (resumen)
+
+```bash
+# 1. Requisitos (Termux)
+pkg install nodejs git
+
+# 2. Clonar y entrar
+git clone https://github.com/jhondzn03-bit/BOT-SPAM-MAXIKLEAN.git
+cd BOT-MAXIKLEAN
+
+# 3. Dependencias y permisos
+npm install
+chmod +x ver-codigo.sh ver-qr.sh
+
+# 4. Configurar
+cp .env.example .env
+nano .env          # pon tu BOT_PHONE_NUMBER y OWNER_NUMBER sin + ni espacios
+
+# 5. Verificar y arrancar
+npm run typecheck
+npm start
+```
+
+Después escribe el código de 8 dígitos en **WhatsApp → ⋮ → Dispositivos vinculados →
+Vincular con número de teléfono** y prueba con `.spam ayuda`.
+
+📖 **Guía completa con requisitos, variables, vinculación, segundo plano,
+actualización y solución de problemas:** [CLONAR.md](CLONAR.md)
+
+---
+
 ## ✨ Características
 
 - 🔢 **Vinculación por código de 8 dígitos** (con QR como respaldo).
