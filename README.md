@@ -88,13 +88,16 @@ npm run start:prod # ejecutar compilado
 npm run typecheck  # verificar tipos
 ```
 
-### Modo prueba (sin guardar sesión)
+### Sesión: persistente por defecto / modo prueba
 
-El `.env` incluido viene en modo prueba con `EPHEMERAL_SESSION=true`:
-la sesión de WhatsApp **solo vive en memoria**, no se crea `auth_info/` y hay que
-vincular con código en cada arranque. El número configurado para la prueba es
-`639759420288` (bot y owner). Para conservar la sesión en el futuro, cambia a
-`EPHEMERAL_SESSION=false`.
+El repo **no incluye `.env`** (por seguridad). Al clonar y copiar `.env.example`,
+`EPHEMERAL_SESSION=false`: la sesión se guarda en `auth_info/` y **no hay que
+volver a vincular** en cada arranque. El dispositivo aparece como **Safari**
+en WhatsApp → Dispositivos vinculados (configurable con `BOT_BROWSER_NAME`).
+
+Si quieres probar sin dejar sesión en disco, pon `EPHEMERAL_SESSION=true`: la
+sesión vive solo en memoria y hay que vincular con código en cada arranque.
+(Así está configurada la instalación de prueba local con `639759420288`.)
 
 Al iniciar verás en consola:
 

@@ -26,12 +26,12 @@ export const config = {
     : undefined,
   /** Usar el código nativo de Baileys en vez de uno numérico personalizado. */
   pairingStandard: process.env.PAIRING_STANDARD === '1',
-  browserName: process.env.BOT_BROWSER_NAME?.trim() || 'MaxiClean',
+  browserName: process.env.BOT_BROWSER_NAME?.trim() || 'Safari',
   /**
    * true = sesión SOLO en memoria: no se crea auth_info/ y hay que vincular
    * de nuevo en cada arranque. Pon EPHEMERAL_SESSION=false para conservarla.
    */
-  ephemeralSession: (process.env.EPHEMERAL_SESSION ?? 'true').toLowerCase() !== 'false',
+  ephemeralSession: (process.env.EPHEMERAL_SESSION ?? 'false').toLowerCase() !== 'false',
   ownerNumber: cleanPhone(process.env.OWNER_NUMBER),
   /** Número que recibe el comprobante (imagen) de cada envío. */
   proofNumber: cleanPhone(process.env.PROOF_NUMBER),

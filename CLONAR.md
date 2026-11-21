@@ -57,10 +57,10 @@ Valores mínimos que debes revisar:
 
 ```env
 BOT_PREFIX=.spam
-BOT_PHONE_NUMBER=639759420288   # número del bot: código de país + número, sin + ni espacios
-OWNER_NUMBER=639759420288       # tu número: único que puede mandar comandos
-BOT_BROWSER_NAME=MaxiClean
-EPHEMERAL_SESSION=true
+BOT_PHONE_NUMBER=5215512345678   # número del bot: código de país + número, sin + ni espacios
+OWNER_NUMBER=5215512345678       # tu número: único que puede mandar comandos
+BOT_BROWSER_NAME=Safari          # aparece como Safari, NO como Chrome
+EPHEMERAL_SESSION=false          # false = guardar sesión (recomendado)
 ```
 
 | Variable | Qué hace |
@@ -69,7 +69,7 @@ EPHEMERAL_SESSION=true
 | `BOT_PHONE_NUMBER` | Número que recibe el código de vinculación de 8 dígitos |
 | `OWNER_NUMBER` | Número autorizado para enviar comandos al bot |
 | `PROOF_NUMBER` | Número que recibe el comprobante de cada envío (vacío = desactivado) |
-| `BOT_BROWSER_NAME` | Nombre del dispositivo vinculado en WhatsApp |
+| `BOT_BROWSER_NAME` | Nombre del dispositivo vinculado: `Safari` por defecto (nunca Chrome) |
 | `EPHEMERAL_SESSION=true` | **No guarda sesión**: se vincula de nuevo en cada arranque |
 | `EPHEMERAL_SESSION=false` | Conserva `auth_info/` para no volver a vincular |
 | `REQUIRE_GROUP_AUTHORIZATION=true` | Solo envía a grupos autorizados |
