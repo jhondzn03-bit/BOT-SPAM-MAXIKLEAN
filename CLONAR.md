@@ -1,4 +1,4 @@
-# 📥 Cómo clonar y arrancar 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕
+# 📥 Cómo clonar y arrancar 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏
 
 Guía completa para instalar el bot desde cero en **Termux (Android)**, **Windows**,
 **macOS** o **Linux**. Al final tendrás el bot vinculado a tu WhatsApp y respondiendo

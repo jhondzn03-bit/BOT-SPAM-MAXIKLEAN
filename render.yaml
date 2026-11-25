@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: maxiclean-subbots
+    name: subbots-maxiklean
     runtime: node
     plan: starter
     region: oregon
@@ -18,6 +18,6 @@ services:
       - key: PORT
         value: "10000"
     disk:
-      name: maxiclean-subbots-data
+      name: subbots-maxiklean-data
       mountPath: /data
       sizeGB: 1

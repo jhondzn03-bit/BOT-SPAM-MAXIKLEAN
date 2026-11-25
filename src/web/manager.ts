@@ -65,7 +65,7 @@ function esc(value: unknown): string {
 function envFile(item: InstanceConfig): string {
   const value = (v: string) => v.replace(/[\r\n]/g, ' ').trim();
   return [
-    '# Generado por el panel web de 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕',
+    '# Generado por subbots-maxiklean',
     `BOT_PREFIX=${value(item.prefix || '.spam')}`,
     `BOT_PHONE_NUMBER=${value(item.phone)}`,
     `OWNER_NUMBER=${value(item.owner)}`,
@@ -214,13 +214,21 @@ async function parseBody(req: IncomingMessage): Promise<Record<string, string>> 
 function loginPage(error = ''): string {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕 · Subbots</title>
-  <style>body{background:#0d0b0a;color:#f5e6c8;font:15px system-ui;display:grid;place-items:center;min-height:100vh;margin:0}
-  form{background:#1a1512;padding:28px;border:1px solid #8b5a2b;border-radius:14px;width:min(92vw,360px)}
-  input,button{width:100%;box-sizing:border-box;padding:12px;margin-top:10px;border-radius:8px;border:1px solid #8b5a2b;background:#241c17;color:#fff}
-  button{background:#b8823c;font-weight:bold;cursor:pointer}.err{color:#ff9b8a}</style></head>
-  <body><form method="post" action="/login"><h2>✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕</h2>
-  <p>Panel de subbots</p>${error ? `<p class="err">${esc(error)}</p>` : ''}
+  <title>subbots-maxiklean</title>
+  <style>
+  :root{--bg:#0b0c0e;--panel:#171a1e;--line:#3a4048;--silver:#e6eaf0;--muted:#9aa3ad;--bad:#ff8e83}
+  *{box-sizing:border-box}
+  body{background:radial-gradient(circle at 20% -10%,#343a42 0,#14161a 40%,var(--bg) 100%);color:var(--silver);font:15px system-ui;display:grid;place-items:center;min-height:100vh;margin:0;padding:18px}
+  form{width:min(92vw,380px);padding:30px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#ffffff12,#ffffff02),var(--panel);box-shadow:0 24px 70px #000a,inset 0 1px 0 #ffffff14}
+  h2{margin:0 0 4px;font-size:25px;letter-spacing:.4px;background:linear-gradient(180deg,#fff,#98a1ac);-webkit-background-clip:text;background-clip:text;color:transparent}
+  p{color:var(--muted);margin:0 0 18px}
+  input{width:100%;padding:13px;border-radius:10px;border:1px solid var(--line);background:#101215;color:#fff;outline:none}
+  input:focus{border-color:#c9d1dc;box-shadow:0 0 0 3px #ffffff10}
+  button{width:100%;padding:13px;margin-top:12px;border-radius:10px;border:1px solid #e6eaf0;background:linear-gradient(180deg,#f4f7fa,#9aa2ad);color:#111418;font-weight:700;cursor:pointer;box-shadow:0 8px 20px #0006,inset 0 1px 0 #fff}
+  button:hover{filter:brightness(1.08)}.err{color:var(--bad);margin-bottom:12px}
+  </style></head>
+  <body><form method="post" action="/login"><h2>subbots-maxiklean</h2>
+  <p>Panel de subbots · 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏</p>${error ? `<p class="err">${esc(error)}</p>` : ''}
   <input type="password" name="password" placeholder="Contraseña" autofocus>
   <button type="submit">Entrar</button></form></body></html>`;
 }
@@ -228,23 +236,34 @@ function loginPage(error = ''): string {
 function dashboard(): string {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕 · Subbots</title>
+  <title>subbots-maxiklean</title>
   <style>
-  :root{--bg:#0d0b0a;--card:#1a1512;--line:#8b5a2b;--gold:#e8c07d;--ok:#7bd88f;--bad:#ff9b8a}
-  *{box-sizing:border-box}body{background:var(--bg);color:#f5e6c8;font:14px system-ui;margin:0;padding:24px}
-  h1{color:var(--gold);margin:0 0 4px}small{color:#b9a88c}.wrap{max-width:1100px;margin:auto}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin:16px 0}
-  label{display:block;margin:10px 0 4px;color:#d9c29c}input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#241c17;color:#fff}
-  button,.btn{padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#b8823c;color:#fff;font-weight:bold;cursor:pointer;text-decoration:none;display:inline-block}
-  button.danger{background:#7a2f2f}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+  :root{--bg:#0b0c0e;--card:#171a1e;--line:#3a4048;--silver:#e6eaf0;--muted:#9aa3ad;--ok:#7ee2a8;--bad:#ff8e83}
+  *{box-sizing:border-box}
+  body{background:radial-gradient(circle at 15% -10%,#343a42 0,#14161a 38%,var(--bg) 100%);color:var(--silver);font:14px system-ui;margin:0;padding:24px;min-height:100vh}
+  .wrap{max-width:1120px;margin:auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#20242a 0,#101216 75%);box-shadow:0 18px 50px #0009,inset 0 1px 0 #ffffff14}
+  h1{margin:0;font-size:30px;letter-spacing:.5px;background:linear-gradient(180deg,#fff,#98a1ac);-webkit-background-clip:text;background-clip:text;color:transparent}
+  header small,.subtitle{color:var(--muted)}
+  .badge{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:#cdd4dd;font-size:12px;white-space:nowrap}
+  .card{background:linear-gradient(145deg,#ffffff0a,#ffffff02),var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 14px 40px #0008,inset 0 1px 0 #ffffff10}
+  h2{margin:0 0 10px;font-size:17px;color:#f0f3f7}
+  label{display:block;margin:10px 0 4px;color:#c8d0da}
+  input{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:#101215;color:#fff;outline:none}
+  input:focus{border-color:#c9d1dc;box-shadow:0 0 0 3px #ffffff10}
+  button,.btn{padding:9px 14px;border-radius:9px;border:1px solid #d9dfe7;background:linear-gradient(180deg,#f2f5f8,#9aa2ad);color:#111418;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;box-shadow:0 6px 16px #0006,inset 0 1px 0 #fff}
+  button:hover,.btn:hover{filter:brightness(1.08)}
+  button.danger{background:linear-gradient(180deg,#ff9a90,#b2453d);border-color:#b2453d;color:#fff}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
   .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-  .item{background:#221a15;border:1px solid #6b4726;border-radius:12px;padding:16px}
-  .item h3{margin:0 0 8px;color:var(--gold)}.on{color:var(--ok)}.off{color:var(--bad)}
-  .code{font:700 26px monospace;letter-spacing:3px;color:#fff;background:#33251a;padding:10px;border-radius:8px;text-align:center;margin:10px 0}
-  pre{white-space:pre-wrap;word-break:break-word;background:#100d0b;border-radius:8px;padding:10px;max-height:260px;overflow:auto;color:#d8c7a8}
-  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}a{color:var(--gold)}
+  .item{background:linear-gradient(145deg,#ffffff0b,#ffffff02),#13161a;border:1px solid #343a42;border-radius:14px;padding:16px;box-shadow:0 10px 26px #0007,inset 0 1px 0 #ffffff0d}
+  .item h3{margin:0 0 8px;color:#f0f3f7}.on{color:var(--ok)}.off{color:var(--bad)}
+  .code{font:700 26px monospace;letter-spacing:3px;color:#fff;background:linear-gradient(180deg,#24282e,#13161a);border:1px solid #454c56;padding:10px;border-radius:9px;text-align:center;margin:10px 0;box-shadow:inset 0 1px 0 #ffffff12}
+  pre{white-space:pre-wrap;word-break:break-word;background:#0b0d0f;border:1px solid #2a2f36;border-radius:9px;padding:10px;max-height:260px;overflow:auto;color:#c8d0da;scrollbar-color:#454c56 #0b0d0f}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}a{color:#dfe5ec}
+  @media(max-width:640px){body{padding:14px}header{flex-direction:column;align-items:flex-start;padding:18px}h1{font-size:24px}.badge{white-space:normal}}
   </style></head><body><div class="wrap">
-  <h1>✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕</h1><small>Panel de subbots · cada uno se conecta por su propio código</small>
+  <header><div><h1>subbots-maxiklean</h1><div class="subtitle">Panel de subbots · 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏 · cada uno se conecta con su propio código</div></div><span class="badge">● PANEL ACTIVO</span></header>
   <div class="card"><h2>Nuevo subbot</h2><form id="create">
     <div class="row">
       <div><label>Nombre</label><input name="name" placeholder="Ej: Vendedor 1" required></div>
@@ -402,7 +421,7 @@ createServer((req, res) => {
     send(res, 500, message);
   });
 }).listen(PORT, () => {
-  console.log(`✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕 panel de subbots en http://localhost:${PORT}`);
+  console.log(`✨ subbots-maxiklean en http://localhost:${PORT}`);
   console.log(`🔑 Contraseña web: ${WEB_PASSWORD}`);
   console.log(`📁 Instancias: ${instancesDir}`);
 });

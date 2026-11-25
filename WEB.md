@@ -1,4 +1,4 @@
-# Panel web de subbots
+# subbots-maxiklean
 
 Cada **subbot** corre como proceso independiente con su propia sesión, storage y
 configuración en `instances/<id>/`. El bot principal sigue funcionando igual con

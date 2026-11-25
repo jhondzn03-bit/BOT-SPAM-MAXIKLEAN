@@ -1,10 +1,10 @@
 /**
- * Identidad visual oficial de 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕.
+ * Identidad visual oficial de 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏.
  * Paleta: marrón, beige y crema. Tipografía Unicode decorativa.
  */
 
 export const THEME = {
-  name: '𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕',
+  name: '𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏',
   shortName: '𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧',
   version: '1.0.0',
   colors: {

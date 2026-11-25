@@ -1,9 +1,9 @@
-# ✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕
+# ✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏
 
 > 📥 ¿Vas a clonar el bot o cambiar de dispositivo? Sigue la guía completa:
 > **[CLONAR.md](CLONAR.md)**. La sesión de WhatsApp no se incluye (seguridad): se vincula con código de 8 dígitos.
 
-> 🌐 ¿Varios bots? **[WEB.md](WEB.md)** explica el panel de **subbots**
+> 🌐 ¿Varios bots? **[WEB.md](WEB.md)** explica **subbots-maxiklean**
 > (`npm run web`) y el despliegue en **Render**. Cada subbot se conecta solo desde
 > la web con su propio código.
 
@@ -60,7 +60,7 @@ actualización y solución de problemas:** [CLONAR.md](CLONAR.md)
 - 🔄 **Reconexión automática** ante caídas de conexión.
 - 👁️ **Lectura automática**: marca como leídos los mensajes que llegan (`.spam autoread on|off`).
 - 🧾 **Ayuda en un solo mensaje**: `.spam ayuda` devuelve **un único menú** con el estado y todos los comandos (no envía dos mensajes).
-- ✨ **Tipografía del nombre en todo el menú**: la letra negrita matemática es la misma de **𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧/𝟏𝟕𝟕**. Puedes copiar los comandos tal como aparecen (`.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚`) o escribirlos normal (`.spam ayuda`): funcionan igual, con la misma lógica que Capibara.
+- ✨ **Tipografía del nombre en todo el menú**: la letra negrita matemática es la misma de **𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏**. Puedes copiar los comandos tal como aparecen (`.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚`) o escribirlos normal (`.spam ayuda`): funcionan igual, con la misma lógica que Capibara.
 
 ---
 
