@@ -121,5 +121,7 @@ export class Handler {
 /** Maneja el evento connection.update y reinicia el estado si es necesario. */
 export function shouldReconnect(lastDisconnect: unknown): boolean {
   const statusCode = (lastDisconnect as { error?: { output?: { statusCode?: number } } })?.error?.output?.statusCode;
-  return statusCode !== 401;
+  // 401 = logout, 403 = sesión revocada/expirada. En ambos casos reintentar
+  // con las mismas credenciales solo genera un bucle de desconexiones.
+  return statusCode !== 401 && statusCode !== 403;
 }

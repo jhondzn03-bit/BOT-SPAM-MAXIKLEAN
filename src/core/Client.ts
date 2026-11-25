@@ -220,9 +220,17 @@ async function connect(state: AuthState, saveCreds: SaveCreds, version: [number,
         logger.warn({ statusCode }, 'Conexión cerrada');
 
         if (!shouldReconnect(lastDisconnect) && state.creds.registered) {
-          logger.error('Sesión cerrada (401). Elimina la carpeta auth_info/ para vincular de nuevo.');
+          logger.error(
+            `Sesión invalidada (${statusCode ?? 'desconocido'}). Borrando auth_info/ para vincular de nuevo.`,
+          );
+          try {
+            await fs.rm(config.paths.auth, { recursive: true, force: true });
+          } catch (err) {
+            logger.warn({ err }, 'No se pudo borrar auth_info/');
+          }
+          await store.save();
           resolve();
-          return;
+          process.exit(0);
         }
 
         // Si aún no hay pairing, seguimos reconectando para emitir un código nuevo.
