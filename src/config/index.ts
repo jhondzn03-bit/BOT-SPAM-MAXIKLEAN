@@ -41,6 +41,15 @@ export const config = {
    */
   ephemeralSession: (process.env.EPHEMERAL_SESSION ?? 'false').toLowerCase() !== 'false',
   ownerNumber: cleanPhone(process.env.OWNER_NUMBER),
+  /** Owners adicionales (separados por coma). Útil cuando el bot se usa desde otro número. */
+  ownerNumbers: [
+    ...new Set(
+      [
+        cleanPhone(process.env.OWNER_NUMBER),
+        ...(process.env.OWNER_NUMBERS ?? '').split(/[,\s]+/).map(cleanPhone),
+      ].filter(Boolean),
+    ),
+  ],
   /** Número que recibe el comprobante (imagen) de cada envío. */
   proofNumber: cleanPhone(process.env.PROOF_NUMBER),
   paths: {

@@ -63,7 +63,11 @@ export class Handler {
     }
 
     if (command.ownerOnly && !isOwner) {
-      await this.reply(msg, `${E.lock} Este comando es solo para el propietario.`);
+      await this.reply(
+        msg,
+        `${E.lock} Este comando es solo para el propietario. ` +
+          `Tu número: ${digits(sender) || 'desconocido'}.`,
+      );
       return;
     }
 
@@ -105,8 +109,9 @@ export class Handler {
   }
 
   private isOwner(sender: string): boolean {
-    if (!config.ownerNumber) return true;
-    return digits(sender) === config.ownerNumber;
+    if (!config.ownerNumbers.length) return true;
+    const value = digits(sender);
+    return config.ownerNumbers.includes(value);
   }
 
   private async reply(msg: WAMessage, text: string): Promise<void> {
