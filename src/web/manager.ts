@@ -23,6 +23,8 @@ interface InstanceConfig {
   owner: string;
   proof: string;
   browserName: string;
+  /** Código fijo de 8 dígitos escrito desde la web (PAIRING_CODE). */
+  pairingCode?: string;
   prefix: string;
   ephemeral: boolean;
   createdAt: number;
@@ -75,6 +77,7 @@ function envFile(item: InstanceConfig): string {
     `OWNER_NUMBER=${value(item.owner)}`,
     `PROOF_NUMBER=${value(item.proof)}`,
     `BOT_BROWSER_NAME=${value(item.browserName || 'Safari')}`,
+    ...(item.pairingCode ? [`PAIRING_CODE=${value(item.pairingCode)}`] : []),
     // Los subbots siempre guardan sesión: el panel está pensado para servidor con disco persistente.
     'EPHEMERAL_SESSION=false',
     'SEND_DELAY_MS=1500',
@@ -299,6 +302,7 @@ function dashboard(): string {
       <div><label>Número del bot (+ código país, sin +)</label><input name="phone" placeholder="13322284862" required></div>
       <div><label>Owner (sin +)</label><input name="owner" placeholder="50375638328" required></div>
       <div><label>Comprobante (opcional)</label><input name="proof" placeholder=" vacío = desactivado"></div>
+      <div><label>Código de vinculación (8 dígitos, opcional)</label><input name="pairingCode" placeholder="12345678" maxlength="8" inputmode="numeric"></div>
       <div><label>Nombre del dispositivo</label><input name="browserName" value="Safari"></div>
     </div>
     <button type="submit">Crear subbot</button>
@@ -332,7 +336,8 @@ function dashboard(): string {
     const f = new FormData(e.target);
     await api('/api/instances', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({
       name: f.get('name'), displayName: f.get('displayName'), phone: f.get('phone'),
-      owner: f.get('owner'), proof: f.get('proof'), browserName: f.get('browserName')
+      owner: f.get('owner'), proof: f.get('proof'), pairingCode: f.get('pairingCode'),
+      browserName: f.get('browserName')
     })});
     e.target.reset(); refresh();
   });
@@ -500,6 +505,10 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
       owner: String(body.owner ?? '').replace(/[^\d]/g, ''),
       proof: String(body.proof ?? '').replace(/[^\d]/g, ''),
       browserName: String(body.browserName ?? 'Safari').slice(0, 40) || 'Safari',
+      // Código fijo opcional: solo 8 dígitos; si no, se genera uno automático al iniciar.
+      pairingCode: /^\d{8}$/.test(String(body.pairingCode ?? '').replace(/[^\d]/g, ''))
+        ? String(body.pairingCode).replace(/[^\d]/g, '')
+        : undefined,
       prefix: String(body.prefix ?? '.spam').slice(0, 20) || '.spam',
       // Sesión SIEMPRE persistente: el servidor guarda auth_info/ en disco.
       ephemeral: false,

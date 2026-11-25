@@ -23,7 +23,9 @@ conectados.
 Flujo:
 
 1. **Nuevo subbot**: escribe el nombre que aparecerá en el menú del bot, el
-   número del bot, el owner y un comprobante opcional.
+   número del bot, el owner y un comprobante opcional. Si quieres un código fijo,
+   escribe **Código de vinculación (8 dígitos)**; si lo dejas vacío se genera uno
+   automático al iniciar.
 2. **Iniciar**: el panel lanza el proceso con `INSTANCE_ID=<id>`.
 3. En unos segundos aparece el **código de 8 dígitos** (sin guion) en la tarjeta.
 4. En WhatsApp → **⋮ → Dispositivos vinculados → Vincular con número de teléfono**
@@ -38,6 +40,18 @@ banner y el estado del bot.
 > **La sesión siempre se guarda.** No existe la opción de sesión temporal: todos
 > los subbots usan `EPHEMERAL_SESSION=false` y conservan
 > `instances/<id>/auth_info/` entre reinicios.
+
+## Ver el código desde WhatsApp
+
+El owner puede escribir:
+
+```text
+.code
+```
+
+(o `.spam code`). El bot responde con el código de 8 dígitos de esa instancia,
+sea el fijo que pusiste en la web (`PAIRING_CODE`) o el generado al arrancar.
+Los subbots creados desde la web incluyen este comando automáticamente.
 
 ## Servidor (Render)
 

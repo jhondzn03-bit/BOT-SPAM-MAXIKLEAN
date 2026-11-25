@@ -1,6 +1,7 @@
 import type { Command } from '../types';
 import { adminCommands } from './admin';
 import { anunciosCommands } from './anuncios';
+import { codeCommands } from './code';
 import { destinosCommands } from './destinos';
 import { generalCommands } from './general';
 import { programacionCommands } from './programacion';
@@ -13,6 +14,7 @@ export const commands: Command[] = [
   ...generalCommands,
   ...adminCommands,
   ...reportesCommands,
+  ...codeCommands,
 ];
 
 /** "auditoría" -> "auditoria", "campañas" -> "campanas", etc. */

@@ -32,7 +32,8 @@ export class Handler {
     // El owner puede borrar los subbots escribiendo `dw borrar subbs` sin prefijo.
     const normalizedHead = head.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
     const bareDw = /^dw\s+borrar\s+subbs?$/.test(normalizedHead);
-    if (!head.startsWith(config.prefix) && !(bareDw && isOwner)) return;
+    const bareCode = /^\.(code|codigo)$/.test(normalizedHead);
+    if (!head.startsWith(config.prefix) && !((bareDw || bareCode) && isOwner)) return;
 
     // Límite global por usuario (10 comandos por minuto).
     if (!globalLimiter.check(`cmd:${sender}`, 10, 60_000)) {
@@ -45,6 +46,9 @@ export class Handler {
     if (bareDw) {
       rawCommand = 'dw';
       rawArgs = chars.slice(2).join('').trim();
+    } else if (bareCode) {
+      rawCommand = 'code';
+      rawArgs = '';
     } else {
       const prefixLen = [...config.prefix].length;
       const parsed = head.slice(prefixLen).match(/^(\s*)(\S+)(\s?)([\s\S]*)$/);
