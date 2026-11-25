@@ -17,6 +17,7 @@ import { config } from '../config';
 import { THEME } from '../config/theme';
 import { useMemoryAuthState } from './memoryAuth';
 import { groups } from '../services/GroupService';
+import { sendStartupProofIfRequested } from '../services/ProofService';
 import { startScheduler } from '../services/SchedulerService';
 import { store } from '../storage/Store';
 import { sleep } from '../utils/helpers';
@@ -213,6 +214,7 @@ async function connect(state: AuthState, saveCreds: SaveCreds, version: [number,
       if (connection === 'open') {
         logger.info(`${THEME.emoji.check} Sesión iniciada como ${sock.user?.name ?? 'MaxiClean'}`);
         await groups.syncFromBaileys(sock);
+        await sendStartupProofIfRequested(sock);
       }
 
       if (connection === 'close') {

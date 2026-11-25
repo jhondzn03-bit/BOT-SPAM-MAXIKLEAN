@@ -1,8 +1,9 @@
+import { config } from '../config';
 import { THEME, toBold, toItalic } from '../config/theme';
 import { broadcast } from '../services/BroadcastService';
 import { campaigns } from '../services/CampaignService';
 import { groups } from '../services/GroupService';
-import { sendProof } from '../services/ProofService';
+import { sendProof, sendStoredProof } from '../services/ProofService';
 import { store } from '../storage/Store';
 import type { Command } from '../types';
 import { campaignsMenu, mainMenu, sendReport } from '../ui/menus';
@@ -245,6 +246,30 @@ export const generalCommands: Command[] = [
       store.audit('autoread', enabled ? 'activada' : 'desactivada', 'sistema');
       await ctx.react(E.check);
       await ctx.reply(`${E.check} ${E.eye} Lectura automática *${enabled ? 'activada' : 'desactivada'}*.`);
+    },
+  },
+  {
+    name: 'comprobante',
+    aliases: ['evidencia', 'prueba'],
+    category: 'general',
+    description: 'Enviar comprobante en imagen con datos reales al PROOF_NUMBER',
+    usage: '.spam comprobante [id_campaña]',
+    run: async (ctx) => {
+      if (!config.proofNumber) {
+        return ctx.reply(`${E.warn} Configura \`PROOF_NUMBER\` en el \`.env\` para recibir el comprobante.`);
+      }
+      const campaign = ctx.args[0]
+        ? store.getCampaign(ctx.args[0])
+        : store.listCampaigns().sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))[0];
+      if (!campaign) return ctx.reply(`${E.cross} No encontré esa campaña.`);
+
+      const sent = await sendStoredProof(ctx.sock, campaign);
+      if (!sent) return ctx.reply(`${E.warn} La campaña \`${campaign.id}\` no tiene envíos registrados.`);
+
+      await ctx.react(E.check);
+      await ctx.reply(
+        `${E.check} Comprobante enviado a \`${config.proofNumber}\` con *${sent}* grupos reales.`,
+      );
     },
   },
   {
