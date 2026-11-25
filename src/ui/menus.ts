@@ -9,6 +9,14 @@ const E = THEME.emoji;
 const LINE = '━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━';
 const LINE_SHORT = '━━━━━━━━━━━━━━━━━━━━━━';
 
+/** Centra el nombre del bot dentro del ancho del menú. */
+function center(text: string, width = LINE.length): string {
+  const clean = truncate(text.replace(/[\r\n]+/g, ' '), Math.max(0, width - 2));
+  const free = Math.max(0, width - [...clean].length);
+  const left = Math.floor(free / 2);
+  return ' '.repeat(left) + clean + ' '.repeat(free - left);
+}
+
 /**
  * Menú único de ayuda. Incluye el estado y TODOS los comandos en un solo
  * mensaje: `.spam ayuda` responde una sola vez (antes enviaba dos).
@@ -20,8 +28,8 @@ const LINE_SHORT = '━━━━━━━━━━━━━━━━━━━━
 export function mainMenu(totalGroups: number, authorized: number, totalCampaigns: number): string {
   const lines = [
     `╭${LINE}╮`,
-    `┃      ${THEME.name}      ┃`,
-    '┃   centro de ayuda   ┃',
+    `┃${center(config.displayName)}┃`,
+    `┃${center('centro de ayuda')}┃`,
     `╠${LINE}╣`,
     `┃  ${E.sparkle} ESTADO GENERAL`,
     `┃  ${E.chart} Grupos: ${totalGroups}  ${E.check} Autorizados: ${authorized}`,

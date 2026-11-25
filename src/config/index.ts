@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { THEME } from './theme';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(__dirname, '..', '..');
@@ -24,6 +25,8 @@ export const config = {
   projectRoot,
   instanceId: instanceId ?? 'main',
   prefix: process.env.BOT_PREFIX?.trim() || '.spam',
+  /** Nombre que aparece en el menú y en el banner de este bot. */
+  displayName: process.env.BOT_DISPLAY_NAME?.trim() || THEME.name,
   phoneNumber: cleanPhone(process.env.BOT_PHONE_NUMBER),
   /** Código fijo de 8 dígitos (opcional). Evita que cambie cada minuto. */
   pairingCode: /^\d{8}$/.test(process.env.PAIRING_CODE?.trim() ?? '')

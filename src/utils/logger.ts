@@ -46,12 +46,16 @@ export function logError(err: unknown, message: string): void {
   logger.error({ err: { message: err instanceof Error ? err.message : String(err) } }, message);
 }
 
-/** Banner de arranque con identidad visual 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏. */
+/** Banner de arranque con el nombre configurado para esta instancia. */
 export function banner(): void {
   const { ansi } = THEME;
+  const width = 36;
+  const inner = [...`✨  ${config.displayName}`.replace(/[\r\n]+/g, ' ').slice(0, width)];
+  const free = Math.max(0, width - inner.length);
+  const left = Math.floor(free / 2);
   console.log(`${ansi.brown}${ansi.bold}`);
   console.log('   ╭━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╮');
-  console.log('   ┃   ✨  𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏   ┃');
+  console.log(`   ┃${' '.repeat(left)}${inner.join('')}${' '.repeat(free - left)}┃`);
   console.log('   ┃   📢  GESTIÓN DE CAMPAÑAS v' + THEME.version.padEnd(11) + ' ┃');
   console.log('   ╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯');
   console.log(ansi.reset);

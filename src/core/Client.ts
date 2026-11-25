@@ -141,7 +141,7 @@ export async function startBot(): Promise<void> {
   await connect(state, saveCreds, version);
 
   process.on('SIGINT', async () => {
-    logger.info(`Cerrando ${THEME.name}…`);
+    logger.info(`Cerrando ${config.displayName}…`);
     await store.save();
     process.exit(0);
   });

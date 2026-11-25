@@ -6,6 +6,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createServer } from 'node:http';
 import path from 'node:path';
 import { config } from '../config';
+import { THEME } from '../config/theme';
 
 /**
  * Panel web para múltiples subbots.
@@ -16,6 +17,8 @@ import { config } from '../config';
 interface InstanceConfig {
   id: string;
   name: string;
+  /** Nombre que aparece en el menú del bot; se escribe en BOT_DISPLAY_NAME. */
+  displayName: string;
   phone: string;
   owner: string;
   proof: string;
@@ -67,11 +70,13 @@ function envFile(item: InstanceConfig): string {
   return [
     '# Generado por subbots-maxiklean',
     `BOT_PREFIX=${value(item.prefix || '.spam')}`,
+    `BOT_DISPLAY_NAME=${value(item.displayName || item.name || THEME.name)}`,
     `BOT_PHONE_NUMBER=${value(item.phone)}`,
     `OWNER_NUMBER=${value(item.owner)}`,
     `PROOF_NUMBER=${value(item.proof)}`,
     `BOT_BROWSER_NAME=${value(item.browserName || 'Safari')}`,
-    `EPHEMERAL_SESSION=${item.ephemeral ? 'true' : 'false'}`,
+    // Los subbots siempre guardan sesión: el panel está pensado para servidor con disco persistente.
+    'EPHEMERAL_SESSION=false',
     'SEND_DELAY_MS=1500',
     'REQUIRE_GROUP_AUTHORIZATION=true',
     'AUTO_READ=true',
@@ -85,7 +90,13 @@ async function loadRegistry(): Promise<InstanceConfig[]> {
     const parsed = JSON.parse(await fs.readFile(registryFile, 'utf8')) as {
       instances?: InstanceConfig[];
     };
-    return Array.isArray(parsed.instances) ? parsed.instances : [];
+    const list = Array.isArray(parsed.instances) ? parsed.instances : [];
+    return list.map((item) => ({
+      ...item,
+      displayName: item.displayName || item.name || THEME.name,
+      // Ignora el valor antiguo: todos los subbots guardan sesión en disco.
+      ephemeral: false,
+    }));
   } catch {
     return [];
   }
@@ -214,7 +225,7 @@ async function parseBody(req: IncomingMessage): Promise<Record<string, string>> 
 function loginPage(error = ''): string {
   return `<!doctype html><html lang="es"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>subbots-maxiklean</title>
+  <title>subbots-maxiklean · admin</title>
   <style>
   :root{--bg:#0b0c0e;--panel:#171a1e;--line:#3a4048;--silver:#e6eaf0;--muted:#9aa3ad;--bad:#ff8e83}
   *{box-sizing:border-box}
@@ -228,7 +239,7 @@ function loginPage(error = ''): string {
   button:hover{filter:brightness(1.08)}.err{color:var(--bad);margin-bottom:12px}
   </style></head>
   <body><form method="post" action="/login"><h2>subbots-maxiklean</h2>
-  <p>Panel de subbots · 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏</p>${error ? `<p class="err">${esc(error)}</p>` : ''}
+  <p>Acceso admin · solo para ver cuántos subbots están conectados. El panel público no pide contraseña.</p>${error ? `<p class="err">${esc(error)}</p>` : ''}
   <input type="password" name="password" placeholder="Contraseña" autofocus>
   <button type="submit">Entrar</button></form></body></html>`;
 }
@@ -263,20 +274,20 @@ function dashboard(): string {
   .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}a{color:#dfe5ec}
   @media(max-width:640px){body{padding:14px}header{flex-direction:column;align-items:flex-start;padding:18px}h1{font-size:24px}.badge{white-space:normal}}
   </style></head><body><div class="wrap">
-  <header><div><h1>subbots-maxiklean</h1><div class="subtitle">Panel de subbots · 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏 · cada uno se conecta con su propio código</div></div><span class="badge">● PANEL ACTIVO</span></header>
+  <header><div><h1>subbots-maxiklean</h1><div class="subtitle">Panel público · crea tu bot, ponle nombre y conecta tu número con código de 8 dígitos. La sesión siempre se guarda.</div></div><span class="badge">● PANEL ACTIVO</span></header>
   <div class="card"><h2>Nuevo subbot</h2><form id="create">
     <div class="row">
-      <div><label>Nombre</label><input name="name" placeholder="Ej: Vendedor 1" required></div>
+      <div><label>Nombre del bot (aparece en el menú)</label><input name="displayName" placeholder="𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏"></div>
+      <div><label>Nombre para identificarlo en la web</label><input name="name" placeholder="Ej: Vendedor 1" required></div>
       <div><label>Número del bot (+ código país, sin +)</label><input name="phone" placeholder="13322284862" required></div>
       <div><label>Owner (sin +)</label><input name="owner" placeholder="50375638328" required></div>
       <div><label>Comprobante (opcional)</label><input name="proof" placeholder=" vacío = desactivado"></div>
       <div><label>Nombre del dispositivo</label><input name="browserName" value="Safari"></div>
     </div>
-    <label><input type="checkbox" name="ephemeral" style="width:auto"> Sesión temporal (no guardar; pedirá código en cada arranque)</label>
     <button type="submit">Crear subbot</button>
   </form></div>
   <div class="card"><h2>Subbots</h2><div id="list" class="grid"></div></div>
-  <p><a href="/logout">Salir</a></p>
+  <p><a class="btn" href="/admin">Admin · ver cuántos hay conectados</a></p>
   </div><script>
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -284,9 +295,9 @@ function dashboard(): string {
   function render(items) {
     $('#list').innerHTML = items.length ? items.map(it => \`
       <div class="item">
-        <h3>\${esc(it.name)} <small>(\${esc(it.id)})</small></h3>
+        <h3>\${esc(it.displayName || it.name)} <small>(\${esc(it.id)})</small></h3>
         <div class="\${it.running ? 'on' : 'off'}">\${it.running ? '● EN LÍNEA' : '○ DETENIDO'}</div>
-        <div><small>Bot:</small> \${esc(it.phone || '—')} · <small>Owner:</small> \${esc(it.owner || '—')}</div>
+        <div><small>Menú:</small> \${esc(it.displayName || it.name)} · <small>Número:</small> \${esc(it.phone || '—')}</div>
         \${it.code ? \`<div class="code">\${esc(it.code.replace('-',''))}</div><small>Código para WhatsApp → Dispositivos vinculados → Vincular con número de teléfono</small>\` : '<p><small>Sin código aún. Inicia el subbot y espera unos segundos.</small></p>'}
         <div class="actions">
           \${it.running ? '' : '<button onclick="act(\\''+it.id+'\\',\\'start\\')">Iniciar</button>'}
@@ -305,11 +316,55 @@ function dashboard(): string {
     e.preventDefault();
     const f = new FormData(e.target);
     await api('/api/instances', {method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({
-      name: f.get('name'), phone: f.get('phone'), owner: f.get('owner'), proof: f.get('proof'),
-      browserName: f.get('browserName'), ephemeral: f.get('ephemeral') === 'on'
+      name: f.get('name'), displayName: f.get('displayName'), phone: f.get('phone'),
+      owner: f.get('owner'), proof: f.get('proof'), browserName: f.get('browserName')
     })});
     e.target.reset(); refresh();
   });
+  refresh(); setInterval(refresh, 5000);
+  </script></body></html>`;
+}
+
+/** Panel privado: SOLO muestra cuántos subbots están conectados. */
+function adminPage(): string {
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>subbots-maxiklean · admin</title>
+  <style>
+  :root{--bg:#0b0c0e;--card:#171a1e;--line:#3a4048;--silver:#e6eaf0;--muted:#9aa3ad;--ok:#7ee2a8}
+  *{box-sizing:border-box}body{background:radial-gradient(circle at 15% -10%,#343a42 0,#14161a 38%,var(--bg) 100%);color:var(--silver);font:14px system-ui;margin:0;padding:24px;min-height:100vh}
+  .wrap{max-width:900px;margin:auto}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:16px;padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(135deg,#20242a 0,#101216 75%);box-shadow:0 18px 50px #0009,inset 0 1px 0 #ffffff14}
+  h1{margin:0;font-size:28px;background:linear-gradient(180deg,#fff,#98a1ac);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{color:var(--muted)}.badge{padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:#ffffff08;color:#cdd4dd;font-size:12px;white-space:nowrap}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:16px 0}
+  .stat{background:linear-gradient(145deg,#ffffff0a,#ffffff02),var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center;box-shadow:0 14px 40px #0008}
+  .stat b{display:block;font-size:42px;line-height:1;color:#fff}.stat span{color:var(--muted);font-size:12px;letter-spacing:1px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}h2{margin:0 0 10px;font-size:17px}
+  pre{white-space:pre-wrap;word-break:break-word;background:#0b0d0f;border:1px solid #2a2f36;border-radius:9px;padding:12px;color:#c8d0da;min-height:80px}
+  .btn{padding:9px 14px;border-radius:9px;border:1px solid #d9dfe7;background:linear-gradient(180deg,#f2f5f8,#9aa2ad);color:#111418;font-weight:700;text-decoration:none;display:inline-block}
+  a{color:#dfe5ec}@media(max-width:640px){body{padding:14px}header{flex-direction:column;align-items:flex-start}h1{font-size:23px}}
+  </style></head><body><div class="wrap">
+  <header><div><h1>Admin · conectados</h1><div class="subtitle">Contraseña solo para ver las estadísticas. El panel público sigue abierto.</div></div><span class="badge">🔒 ADMIN</span></header>
+  <div class="stats">
+    <div class="stat"><b id="running">0</b><span>EN LÍNEA</span></div>
+    <div class="stat"><b id="total">0</b><span>SUBBOTS CREADOS</span></div>
+    <div class="stat"><b id="stopped">0</b><span>DETENIDOS</span></div>
+  </div>
+  <div class="card"><h2>Detalle</h2><pre id="detail">Cargando…</pre></div>
+  <p><a class="btn" href="/">← Panel público</a> · <a href="/logout">Salir</a></p>
+  </div><script>
+  async function refresh() {
+    const r = await fetch('/api/stats');
+    if (r.status === 401) { location.href = '/admin'; return; }
+    const d = await r.json();
+    document.getElementById('running').textContent = d.running;
+    document.getElementById('total').textContent = d.total;
+    document.getElementById('stopped').textContent = d.stopped;
+    document.getElementById('detail').textContent = d.instances.map(function (x) {
+      return (x.running ? '● ' : '○ ') + x.displayName + ' — ' + (x.phone || 'sin número') + ' [' + x.id + ']';
+    }).join('\\n') || 'No hay subbots todavía.';
+  }
   refresh(); setInterval(refresh, 5000);
   </script></body></html>`;
 }
@@ -324,7 +379,7 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     if ((body.password ?? '') === WEB_PASSWORD) {
       res.writeHead(302, {
         'set-cookie': `mb_token=${AUTH_TOKEN}; HttpOnly; SameSite=Lax; Path=/`,
-        location: '/',
+        location: '/admin',
       });
       res.end();
       return;
@@ -337,8 +392,35 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     res.end();
     return;
   }
-  if (!isAuthed(req)) {
-    send(res, 200, loginPage(), 'text/html; charset=utf-8');
+  // El panel público NO pide contraseña. La contraseña sirve solo para /admin.
+  if (pathname === '/admin' && method === 'GET') {
+    if (!isAuthed(req)) {
+      send(res, 200, loginPage(), 'text/html; charset=utf-8');
+      return;
+    }
+    send(res, 200, adminPage(), 'text/html; charset=utf-8');
+    return;
+  }
+
+  if (pathname === '/api/stats' && method === 'GET') {
+    if (!isAuthed(req)) {
+      sendJson(res, 401, { ok: false, message: 'Solo admin' });
+      return;
+    }
+    const items = await loadRegistry();
+    const running = items.filter((item) => isRunning(item.id)).length;
+    sendJson(res, 200, {
+      total: items.length,
+      running,
+      stopped: items.length - running,
+      instances: items.map((item) => ({
+        id: item.id,
+        name: item.name,
+        displayName: item.displayName || item.name,
+        phone: item.phone,
+        running: isRunning(item.id),
+      })),
+    });
     return;
   }
 
@@ -361,17 +443,24 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const items = await loadRegistry();
     const item: InstanceConfig = {
       id: safeId(String(body.name ?? '')),
-      name: String(body.name ?? 'Subbot').slice(0, 60),
+      name: String(body.name ?? 'Subbot').replace(/[\r\n]/g, ' ').trim().slice(0, 60) || 'Subbot',
+      displayName: String(body.displayName ?? '')
+        .replace(/[\r\n]/g, ' ')
+        .trim()
+        .slice(0, 60) || String(body.name ?? 'Subbot').slice(0, 60),
       phone: String(body.phone ?? '').replace(/[^\d]/g, ''),
       owner: String(body.owner ?? '').replace(/[^\d]/g, ''),
       proof: String(body.proof ?? '').replace(/[^\d]/g, ''),
       browserName: String(body.browserName ?? 'Safari').slice(0, 40) || 'Safari',
       prefix: String(body.prefix ?? '.spam').slice(0, 20) || '.spam',
-      ephemeral: ['true', 'on', '1'].includes(String(body.ephemeral ?? '').toLowerCase()),
+      // Sesión SIEMPRE persistente: el servidor guarda auth_info/ en disco.
+      ephemeral: false,
       createdAt: Date.now(),
     };
     if (items.some((x) => x.id === item.id)) item.id = `${item.id}-${Date.now().toString(36).slice(-4)}`;
     items.push(item);
+    await fs.mkdir(path.join(instancesDir, item.id), { recursive: true });
+    await fs.writeFile(path.join(instancesDir, item.id, '.env'), envFile(item), 'utf8');
     await saveRegistry(items);
     sendJson(res, 200, { ok: true, id: item.id });
     return;
@@ -422,6 +511,7 @@ createServer((req, res) => {
   });
 }).listen(PORT, () => {
   console.log(`✨ subbots-maxiklean en http://localhost:${PORT}`);
-  console.log(`🔑 Contraseña web: ${WEB_PASSWORD}`);
-  console.log(`📁 Instancias: ${instancesDir}`);
+  console.log(`🌐 Panel público: / (sin contraseña)`);
+  console.log(`🔑 Contraseña SOLO para /admin (estadísticas): ${WEB_PASSWORD}`);
+  console.log(`💾 Sesión persistente en ${instancesDir}/<id>/auth_info`);
 });

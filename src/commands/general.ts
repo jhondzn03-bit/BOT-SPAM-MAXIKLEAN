@@ -209,7 +209,7 @@ export const generalCommands: Command[] = [
           `┃  ${E.gear} ${toBold('ESTADO')}  ┃`,
           `╰━━━━━━━━━━━━━━━━━━━━━━╯`,
           '',
-          `${E.brand} ${THEME.name} v${THEME.version}`,
+          `${E.brand} ${config.displayName} v${THEME.version}`,
           store.isPaused()
             ? `🛑 Envíos: *DETENIDOS* (\`.spam reanudar\`)`
             : `✅ Envíos: activos (\`.spam detener\`)`,

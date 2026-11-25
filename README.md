@@ -3,7 +3,7 @@
 > 📥 ¿Vas a clonar el bot o cambiar de dispositivo? Sigue la guía completa:
 > **[CLONAR.md](CLONAR.md)**. La sesión de WhatsApp no se incluye (seguridad): se vincula con código de 8 dígitos.
 
-> 🌐 ¿Varios bots? **[WEB.md](WEB.md)** explica **subbots-maxiklean**
+> 🌐 ¿Varios bots? **[WEB.md](WEB.md)** explica **subbots-maxiklean**: panel público para crear subbots, contraseña solo para `/admin`, sesión siempre guardada y servidor en Render
 > (`npm run web`) y el despliegue en **Render**. Cada subbot se conecta solo desde
 > la web con su propio código.
 
