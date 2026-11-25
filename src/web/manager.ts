@@ -183,6 +183,23 @@ function stopInstance(id: string): { ok: boolean; message: string } {
   return { ok: true, message: 'Subbot detenido' };
 }
 
+/** Borra un subbot: detiene el proceso y elimina su sesión, storage y .env. */
+async function deleteSubbot(id: string): Promise<void> {
+  stopInstance(id);
+  await fs.rm(path.join(instancesDir, id), { recursive: true, force: true });
+  runtimes.delete(id);
+}
+
+/** Borra TODOS los subbots registrados. Solo se llama desde rutas de admin. */
+async function deleteAllSubbots(): Promise<number> {
+  const items = await loadRegistry();
+  for (const item of items) {
+    await deleteSubbot(item.id);
+  }
+  await saveRegistry([]);
+  return items.length;
+}
+
 function isAuthed(req: IncomingMessage): boolean {
   const cookie = req.headers.cookie ?? '';
   return cookie.split(';').some((part) => part.trim() === `mb_token=${AUTH_TOKEN}`);
@@ -287,7 +304,7 @@ function dashboard(): string {
     <button type="submit">Crear subbot</button>
   </form></div>
   <div class="card"><h2>Subbots</h2><div id="list" class="grid"></div></div>
-  <p><a class="btn" href="/admin">Admin · ver cuántos hay conectados</a></p>
+  <p><a class="btn" href="/admin">Admin · ver conectados y borrar subbots</a></p>
   </div><script>
   const $ = (s) => document.querySelector(s);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -303,14 +320,12 @@ function dashboard(): string {
           \${it.running ? '' : '<button onclick="act(\\''+it.id+'\\',\\'start\\')">Iniciar</button>'}
           \${it.running ? '<button onclick="act(\\''+it.id+'\\',\\'stop\\')">Detener</button>' : ''}
           <button onclick="verLog(\${JSON.stringify(it.id)})">Ver log</button>
-          <button class="danger" onclick="borrar(\${JSON.stringify(it.id)})">Borrar</button>
         </div>
         <pre id="log-\${esc(it.id)}" style="display:none"></pre>
       </div>\`).join('') : '<p>No hay subbots todavía.</p>';
   }
   async function refresh() { render(await (await fetch('/api/state')).json()); }
   async function act(id, action) { await api('/api/instances/'+encodeURIComponent(id)+'/'+action, {method:'POST'}); refresh(); }
-  async function borrar(id) { if(!confirm('¿Borrar este subbot y su sesión?')) return; await api('/api/instances/'+encodeURIComponent(id), {method:'DELETE'}); refresh(); }
   async function verLog(id) { const el = document.getElementById('log-'+id); if(!el) return; if(el.style.display==='none'){ el.textContent = await api('/api/instances/'+encodeURIComponent(id)+'/log'); el.style.display='block'; } else el.style.display='none'; }
   $('#create').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -343,17 +358,25 @@ function adminPage(): string {
   .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}h2{margin:0 0 10px;font-size:17px}
   pre{white-space:pre-wrap;word-break:break-word;background:#0b0d0f;border:1px solid #2a2f36;border-radius:9px;padding:12px;color:#c8d0da;min-height:80px}
   .btn{padding:9px 14px;border-radius:9px;border:1px solid #d9dfe7;background:linear-gradient(180deg,#f2f5f8,#9aa2ad);color:#111418;font-weight:700;text-decoration:none;display:inline-block}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  .item{border:1px solid var(--line);border-radius:12px;padding:14px;background:#ffffff06}
+  .item h3{margin:0 0 6px;font-size:15px}.item .on{color:var(--ok)}.item .off{color:var(--muted)}
+  .actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  button{padding:8px 12px;border-radius:9px;border:1px solid #3a4048;background:#20242a;color:#e6eaf0;cursor:pointer;font-weight:600}
+  button.danger{border-color:#7a3434;background:#431e1e;color:#ffb2aa}
+  h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
   a{color:#dfe5ec}@media(max-width:640px){body{padding:14px}header{flex-direction:column;align-items:flex-start}h1{font-size:23px}}
   </style></head><body><div class="wrap">
-  <header><div><h1>Admin · conectados</h1><div class="subtitle">Contraseña solo para ver las estadísticas. El panel público sigue abierto.</div></div><span class="badge">🔒 ADMIN</span></header>
+  <header><div><h1>Admin · conectados</h1><div class="subtitle">Estadísticas y borrado de subbots. El panel público sigue abierto.</div></div><span class="badge">🔒 ADMIN</span></header>
   <div class="stats">
     <div class="stat"><b id="running">0</b><span>EN LÍNEA</span></div>
     <div class="stat"><b id="total">0</b><span>SUBBOTS CREADOS</span></div>
     <div class="stat"><b id="stopped">0</b><span>DETENIDOS</span></div>
   </div>
-  <div class="card"><h2>Detalle</h2><pre id="detail">Cargando…</pre></div>
+  <div class="card"><h2>Subbots <button class="danger" onclick="borrarTodos()">Borrar todos</button></h2><div id="list" class="grid"></div></div>
   <p><a class="btn" href="/">← Panel público</a> · <a href="/logout">Salir</a></p>
   </div><script>
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function refresh() {
     const r = await fetch('/api/stats');
     if (r.status === 401) { location.href = '/admin'; return; }
@@ -361,9 +384,23 @@ function adminPage(): string {
     document.getElementById('running').textContent = d.running;
     document.getElementById('total').textContent = d.total;
     document.getElementById('stopped').textContent = d.stopped;
-    document.getElementById('detail').textContent = d.instances.map(function (x) {
-      return (x.running ? '● ' : '○ ') + x.displayName + ' — ' + (x.phone || 'sin número') + ' [' + x.id + ']';
-    }).join('\\n') || 'No hay subbots todavía.';
+    document.getElementById('list').innerHTML = d.instances.length ? d.instances.map(x => \`
+      <div class="item">
+        <h3>\${esc(x.displayName || x.name)} <small>(\${esc(x.id)})</small></h3>
+        <div class="\${x.running ? 'on' : 'off'}">\${x.running ? '● EN LÍNEA' : '○ DETENIDO'}</div>
+        <div><small>Número:</small> \${esc(x.phone || '—')}</div>
+        <div class="actions"><button class="danger" onclick="borrar(\${JSON.stringify(x.id)})">Borrar y borrar su sesión</button></div>
+      </div>\`).join('') : '<p>No hay subbots todavía.</p>';
+  }
+  async function borrar(id) {
+    if (!confirm('¿Borrar este subbot, su sesión y su almacenamiento?')) return;
+    await fetch('/api/instances/'+encodeURIComponent(id), {method:'DELETE'});
+    refresh();
+  }
+  async function borrarTodos() {
+    if (!confirm('¿Borrar TODOS los subbots y sus sesiones?')) return;
+    await fetch('/api/admin/instances', {method:'DELETE'});
+    refresh();
   }
   refresh(); setInterval(refresh, 5000);
   </script></body></html>`;
@@ -424,6 +461,17 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     return;
   }
 
+  // Borrado masivo: SOLO admin. También lo usa el comando WhatsApp `dw borrar subbs`.
+  if (pathname === '/api/admin/instances' && method === 'DELETE') {
+    if (!isAuthed(req)) {
+      sendJson(res, 401, { ok: false, message: 'Solo admin' });
+      return;
+    }
+    const deleted = await deleteAllSubbots();
+    sendJson(res, 200, { ok: true, deleted });
+    return;
+  }
+
   if (pathname === '/' && method === 'GET') {
     send(res, 200, dashboard(), 'text/html; charset=utf-8');
     return;
@@ -474,10 +522,16 @@ async function route(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const item = items.find((x) => x.id === id);
 
     if (method === 'DELETE' && !action) {
-      stopInstance(id);
-      await fs.rm(path.join(instancesDir, id), { recursive: true, force: true });
+      if (!isAuthed(req)) {
+        sendJson(res, 401, { ok: false, message: 'Solo admin puede borrar subbots' });
+        return;
+      }
+      if (!item) {
+        sendJson(res, 404, { ok: false, message: 'Subbot no encontrado' });
+        return;
+      }
+      await deleteSubbot(id);
       await saveRegistry(items.filter((x) => x.id !== id));
-      runtimes.delete(id);
       sendJson(res, 200, { ok: true });
       return;
     }

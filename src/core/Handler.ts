@@ -23,13 +23,16 @@ export class Handler {
     // saltos de línea, espacios), igual que en Capibara.
     const chars = [...rawText];
     const head = fromBold(rawText);
-    if (!head.startsWith(config.prefix)) return;
-
     const jid = senderJid(msg);
     if (!jid) return;
 
     const sender = msg.key.participant ?? msg.key.remoteJid ?? jid;
     const isOwner = this.isOwner(sender);
+
+    // El owner puede borrar los subbots escribiendo `dw borrar subbs` sin prefijo.
+    const normalizedHead = head.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    const bareDw = /^dw\s+borrar\s+subbs?$/.test(normalizedHead);
+    if (!head.startsWith(config.prefix) && !(bareDw && isOwner)) return;
 
     // Límite global por usuario (10 comandos por minuto).
     if (!globalLimiter.check(`cmd:${sender}`, 10, 60_000)) {
@@ -37,13 +40,20 @@ export class Handler {
       return;
     }
 
-    const prefixLen = [...config.prefix].length;
-    const parsed = head.slice(prefixLen).match(/^(\s*)(\S+)(\s?)([\s\S]*)$/);
-    const rawCommand = (parsed?.[2] ?? '').toLowerCase();
-    const consumed = parsed
-      ? [...parsed[1]].length + [...parsed[2]].length + parsed[3].length
-      : 0;
-    const rawArgs = chars.slice(prefixLen + consumed).join('');
+    let rawCommand: string;
+    let rawArgs: string;
+    if (bareDw) {
+      rawCommand = 'dw';
+      rawArgs = chars.slice(2).join('').trim();
+    } else {
+      const prefixLen = [...config.prefix].length;
+      const parsed = head.slice(prefixLen).match(/^(\s*)(\S+)(\s?)([\s\S]*)$/);
+      rawCommand = (parsed?.[2] ?? '').toLowerCase();
+      const consumed = parsed
+        ? [...parsed[1]].length + [...parsed[2]].length + parsed[3].length
+        : 0;
+      rawArgs = chars.slice(prefixLen + consumed).join('');
+    }
     const parts = rawArgs.trim().split(/\s+/).filter(Boolean);
     const command = rawCommand ? findCommand(rawCommand) : findCommand('menu');
 

@@ -75,6 +75,7 @@ export function mainMenu(totalGroups: number, authorized: number, totalCampaigns
     `▸ ${P} enviados [id]          Contar mensajes enviados`,
     `▸ ${P} estado                 Estado del sistema`,
     `▸ ${P} ayuda                  Este menu`,
+    `▸ ${P} dw borrar subbs      Borrar TODOS los subbots (owner)`,
     `╰${LINE}╯`,
     '',
     `${E.brand} usa con responsabilidad y consentimiento`,

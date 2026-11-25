@@ -29,6 +29,7 @@ Flujo:
 4. En WhatsApp → **⋮ → Dispositivos vinculados → Vincular con número de teléfono**
    → escribes ese código desde el número del bot.
 5. **Ver log** muestra la salida en vivo; **Detener** apaga solo ese subbot.
+6. **Borrar** solo está en `/admin`: elimina el subbot y su sesión guardada.
 
 El nombre del menú se guarda en `BOT_DISPLAY_NAME` dentro de
 `instances/<id>/.env`. Cambiarlo desde la web cambia el nombre en el menú, el
@@ -67,14 +68,30 @@ Rutas públicas (sin contraseña):
 | `POST` | `/api/instances/:id/start` | Iniciar |
 | `POST` | `/api/instances/:id/stop` | Detener |
 | `GET` | `/api/instances/:id/log` | Ver log |
-| `DELETE` | `/api/instances/:id` | Borrar subbot y su sesión |
 
 Rutas solo admin (cookie de `/login`):
 
 | Método | Ruta | Acción |
 |---|---|---|
-| `GET` | `/admin` | Panel de conectados |
+| `GET` | `/admin` | Panel de conectados y borrado |
 | `GET` | `/api/stats` | Total, en línea y detenidos |
+| `DELETE` | `/api/instances/:id` | Borrar un subbot y su sesión |
+| `DELETE` | `/api/admin/instances` | Borrar TODOS los subbots |
+
+## Borrar desde WhatsApp (solo owner)
+
+El propietario puede escribir:
+
+```text
+dw borrar subbs
+```
+
+(o `.spam dw borrar subbs`). Borra **todos** los subbots: detiene los procesos
+y elimina `instances/<id>/` (sesión, storage y `.env`). Para que funcione, el bot
+debe tener en su `.env` la misma `WEB_PASSWORD` que el panel y
+`WEB_MANAGER_URL` apuntando a él (por defecto `http://127.0.0.1:3000`). En Render,
+pon `WEB_PASSWORD` manualmente en el servicio en vez dejar la generación
+automática si quieres usar este comando contra el panel remoto.
 
 ## Seguridad
 
