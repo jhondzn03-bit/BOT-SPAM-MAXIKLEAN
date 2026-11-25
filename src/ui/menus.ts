@@ -1,7 +1,7 @@
 import { config } from '../config';
 import { THEME, toBold, toItalic } from '../config/theme';
-import type { Campaign, GroupRecord } from '../types';
-import { formatDate, timeAgo, truncate } from '../utils/helpers';
+import type { Campaign, GroupRecord, Report } from '../types';
+import { formatDate, jidToPhone, timeAgo, truncate } from '../utils/helpers';
 
 const P = config.prefix;
 const E = THEME.emoji;
@@ -75,6 +75,8 @@ export function mainMenu(totalGroups: number, authorized: number, totalCampaigns
     `▸ ${P} enviados [id]          Contar mensajes enviados`,
     `▸ ${P} estado                 Estado del sistema`,
     `▸ ${P} ayuda                  Este menu`,
+    `▸ ${P} reportar <numero> <motivo>  Denunciar (responde con imagen)`,
+    `▸ ${P} reportes [numero|id]  Ver denuncias guardadas (owner)`,
     `▸ ${P} dw borrar subbs      Borrar TODOS los subbots (owner)`,
     `╰${LINE}╯`,
     '',
@@ -83,6 +85,25 @@ export function mainMenu(totalGroups: number, authorized: number, totalCampaigns
   ];
 
   // Una sola pasada: toda la letra queda igual a la del nombre del bot.
+  return toBold(lines.join('\n'));
+}
+
+/** Denuncias guardadas por los usuarios. Solo se muestra al owner. */
+export function reportsMenu(reports: Report[], total = reports.length): string {
+  const lines = [
+    `╭${LINE}╮`,
+    `┃${center('reportes guardados')}┃`,
+    `╠${LINE}╣`,
+    `┃ Total: ${total} · Mostrando: ${reports.length}`,
+    `╠${LINE}╣`,
+    ...reports.flatMap((r) => [
+      `▸ ${r.id} · ${r.number}`,
+      `   ${formatDate(r.timestamp)} · ${truncate(r.motive, 60)}`,
+      `   de ${jidToPhone(r.reporter)}${r.evidencePath ? ' · 📎 evidencia' : ''}`,
+    ]),
+    `╰${LINE}╯`,
+    `${E.lock} registro interno, sin reportes automáticos`,
+  ];
   return toBold(lines.join('\n'));
 }
 

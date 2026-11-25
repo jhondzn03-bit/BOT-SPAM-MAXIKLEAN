@@ -66,6 +66,23 @@ export interface Campaign {
   totalSent?: number;
 }
 
+/** Denuncia registrada por un usuario (sin reportes automáticos a WhatsApp). */
+export interface Report {
+  id: string;
+  /** Número denunciado, solo dígitos con código de país. */
+  number: string;
+  motive: string;
+  /** JID de quien hizo la denuncia. */
+  reporter: string;
+  /** Solo dígitos del denunciante, para mostrarlo legible. */
+  reporterPhone: string;
+  timestamp: number;
+  /** ISO 8601: fecha y hora exactas del registro. */
+  dateTime: string;
+  /** Ruta local de la evidencia adjunta, si la hubo. */
+  evidencePath?: string;
+}
+
 /** Entrada del registro de auditoría. */
 export interface AuditEntry {
   id: string;

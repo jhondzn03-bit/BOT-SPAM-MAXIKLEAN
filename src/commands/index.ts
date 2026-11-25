@@ -4,6 +4,7 @@ import { anunciosCommands } from './anuncios';
 import { destinosCommands } from './destinos';
 import { generalCommands } from './general';
 import { programacionCommands } from './programacion';
+import { reportesCommands } from './reportes';
 
 export const commands: Command[] = [
   ...destinosCommands,
@@ -11,6 +12,7 @@ export const commands: Command[] = [
   ...programacionCommands,
   ...generalCommands,
   ...adminCommands,
+  ...reportesCommands,
 ];
 
 /** "auditoría" -> "auditoria", "campañas" -> "campanas", etc. */
