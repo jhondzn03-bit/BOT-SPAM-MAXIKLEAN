@@ -60,6 +60,12 @@ export async function broadcast(sock: WASocket, campaign: Campaign): Promise<Bro
         return false;
       }
 
+      // Grupos en modo "solo administradores pueden escribir": se ignoran.
+      if (g.onlyAdmins) {
+        result.skipped.push(`${g.name}: 🔒 solo admins pueden escribir`);
+        return false;
+      }
+
       // --- Anti-duplicados: misma campaña + mismo grupo ---
       const last = store.lastDelivery(campaign.id, g.id);
       if (last !== undefined && cooldownMs > 0 && now - last < cooldownMs) {

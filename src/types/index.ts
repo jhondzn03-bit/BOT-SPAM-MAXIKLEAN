@@ -46,6 +46,8 @@ export interface GroupRecord {
   lastSentAt?: number;
   sendsToday: number;
   notes?: string;
+  /** true = grupo "solo administradores pueden escribir" (announcement). */
+  onlyAdmins?: boolean;
 }
 
 /** Campaña / anuncio guardado. */

@@ -92,8 +92,8 @@ export function groupsMenu(groups: GroupRecord[]): string {
     const icon = g.status === 'autorizado' ? E.check : g.status === 'excluido' ? E.cross : E.warn;
     const sel = g.selected ? '🟢' : '⚪';
     lines.push(
-      `${String(i + 1).padStart(2, '0')}. ${icon} ${sel} ${truncate(g.name, 30)}`,
-      `     └ ${g.id.split('@')[0]} · ${g.status} · ${timeAgo(g.addedAt)}`,
+      `${String(i + 1).padStart(2, '0')}. ${icon} ${sel} ${truncate(g.name, 30)}${g.onlyAdmins ? ' 🔒' : ''}`,
+      `     └ ${g.id.split('@')[0]} · ${g.status} · ${timeAgo(g.addedAt)}${g.onlyAdmins ? ' · solo admins' : ''}`,
     );
   });
   lines.push('', `🟢 seleccionado  ⚪ no seleccionado`);
@@ -113,6 +113,7 @@ export function groupInfoMenu(g: GroupRecord): string {
     `👥 Participantes: ${g.participants ?? '—'}`,
     `🔐 Estado: ${g.status}`,
     `🎯 Seleccionado: ${g.selected ? 'Sí' : 'No'}`,
+    `🔒 Solo admins escriben: ${g.onlyAdmins ? 'Sí (se ignora en envíos)' : 'No'}`,
     `📅 Registrado: ${formatDate(g.addedAt)}`,
     `📨 Enviado: ${g.lastSentAt ? formatDate(g.lastSentAt) : 'Nunca'}`,
     `📊 Envíos hoy: ${g.sendsToday}`,

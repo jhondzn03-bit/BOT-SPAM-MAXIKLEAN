@@ -85,6 +85,7 @@ export class GroupService {
           lastSentAt: existing?.lastSentAt,
           sendsToday: existing?.sendsToday ?? 0,
           notes: existing?.notes,
+          onlyAdmins: meta.announce ?? false,
         };
         if (!existing || existing.name !== group.name) synced++;
         store.upsertGroup(group);
@@ -106,7 +107,9 @@ export class GroupService {
       const member = botId ? members.includes(botId) : false;
       return {
         member,
-        info: `${metadata.subject} · ${metadata.participants.length} participantes`,
+        info: `${metadata.subject} · ${metadata.participants.length} participantes${
+          metadata.announce ? ' · 🔒 solo admins escriben' : ''
+        }`,
       };
     } catch {
       return { member: false, info: 'No se pudo obtener información (¿el bot salió del grupo?)' };
