@@ -3,7 +3,10 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, '..', '..');
+const projectRoot = path.resolve(__dirname, '..', '..');
+const instanceId = process.env.INSTANCE_ID?.trim() || undefined;
+/** Cada subbot vive en instances/<id>/ con su propia sesión y storage. */
+const root = instanceId ? path.join(projectRoot, 'instances', instanceId) : projectRoot;
 
 dotenv.config({ path: path.join(root, '.env') });
 
@@ -18,6 +21,8 @@ function cleanPhone(value: string | undefined): string {
 
 export const config = {
   root,
+  projectRoot,
+  instanceId: instanceId ?? 'main',
   prefix: process.env.BOT_PREFIX?.trim() || '.spam',
   phoneNumber: cleanPhone(process.env.BOT_PHONE_NUMBER),
   /** Código fijo de 8 dígitos (opcional). Evita que cambie cada minuto. */

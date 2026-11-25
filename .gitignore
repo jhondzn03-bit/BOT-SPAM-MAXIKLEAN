@@ -6,6 +6,7 @@ auth_info_backup_*/
 codigo-vinculacion.txt
 storage/*.json
 storage/media/*
+instances/
 *.log
 .DS_Store
 npm-debug.log*

@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: maxiclean-subbots
+    runtime: node
+    plan: starter
+    region: oregon
+    branch: master
+    buildCommand: npm install
+    startCommand: npm run web
+    healthCheckPath: /
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: WEB_PASSWORD
+        generateValue: true
+      - key: INSTANCES_DIR
+        value: /data/instances
+      - key: PORT
+        value: "10000"
+    disk:
+      name: maxiclean-subbots-data
+      mountPath: /data
+      sizeGB: 1
