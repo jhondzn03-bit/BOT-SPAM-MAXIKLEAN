@@ -26,7 +26,9 @@ export class Handler {
     const jid = senderJid(msg);
     if (!jid) return;
 
-    const sender = msg.key.participant ?? msg.key.remoteJid ?? jid;
+    // Baileys deja `participant` vacío en chats privados (LID); con `??` se
+    // conservaba '' y el owner parecía "desconocido". `||` cae al remoteJid.
+    const sender = msg.key.participant || msg.key.remoteJid || jid;
     const isOwner = this.isOwner(sender);
 
     // El owner puede borrar los subbots escribiendo `dw borrar subbs` sin prefijo.
