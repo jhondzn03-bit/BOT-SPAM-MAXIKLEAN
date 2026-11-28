@@ -60,6 +60,8 @@ actualización y solución de problemas:** [CLONAR.md](CLONAR.md)
 - 🔄 **Reconexión automática** ante caídas de conexión.
 - 👁️ **Lectura automática**: marca como leídos los mensajes que llegan (`.spam autoread on|off`).
 - 🧾 **Ayuda en un solo mensaje**: `.spam ayuda` devuelve **un único menú** con el estado y todos los comandos (no envía dos mensajes).
+- 🚨 **Denuncias internas**: `.spam reportar <numero> <motivo>` guarda cada denuncia en `storage/reportes.json` (con fecha, hora, denunciante y evidencia opcional respondiendo a una imagen) y avisa **una sola vez** al owner. `.spam reportes` las consulta (solo owner). **No se envían reportes a WhatsApp ni al número denunciado.**
+- 🔐 **Código de vinculación**: `.code` (o `.spam code`) muestra los 8 dígitos de esa instancia; la web permite fijar `PAIRING_CODE` al crear un subbot.
 - ✨ **Tipografía del nombre en todo el menú**: la letra negrita matemática es la misma de **𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏**. Puedes copiar los comandos tal como aparecen (`.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚`) o escribirlos normal (`.spam ayuda`): funcionan igual, con la misma lógica que Capibara.
 
 ---

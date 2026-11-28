@@ -68,6 +68,7 @@ EPHEMERAL_SESSION=false          # false = guardar sesión (recomendado)
 | `BOT_PREFIX` | Prefijo de comandos (`.spam`, `.bot`, etc.) |
 | `BOT_PHONE_NUMBER` | Número que recibe el código de vinculación de 8 dígitos |
 | `OWNER_NUMBER` | Número autorizado para enviar comandos al bot |
+| `OWNER_NUMBERS` | Owners adicionales separados por coma; acepta LIDs de WhatsApp (ej. `26195676684428`). Útil cuando el remitente llega como `@lid` en vez de número |
 | `PROOF_NUMBER` | Número que recibe el comprobante de cada envío (vacío = desactivado) |
 | `BOT_BROWSER_NAME` | Nombre del dispositivo vinculado: `Safari` por defecto (nunca Chrome) |
 | `EPHEMERAL_SESSION=true` | **No guarda sesión**: se vincula de nuevo en cada arranque |
