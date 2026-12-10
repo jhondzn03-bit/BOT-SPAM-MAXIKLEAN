@@ -1,7 +1,7 @@
 {
-  "name": "bot-maxiclean",
+  "name": "bot-spam-121",
   "version": "1.0.0",
-  "description": "✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏 — Sistema profesional de gestión de campañas y anuncios para WhatsApp (TypeScript + Node.js + Baileys).",
+  "description": "✨ BOT SPAM 121 — Sistema profesional de gestión de campañas y anuncios para WhatsApp (TypeScript + Node.js + Baileys).",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {
@@ -18,12 +18,12 @@
     "whatsapp",
     "bot",
     "baileys",
-    "maxiclean",
+    "bot-spam-121",
     "campañas",
     "anuncios",
     "termux"
   ],
-  "author": "𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏",
+  "author": "BOT SPAM 121",
   "license": "MIT",
   "engines": {
     "node": ">=20"
