@@ -1,4 +1,4 @@
-# ✨ 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏
+# ✨ BOT SPAM 121
 
 > 📥 ¿Vas a clonar el bot o cambiar de dispositivo? Sigue la guía completa:
 > **[CLONAR.md](CLONAR.md)**. La sesión de WhatsApp no se incluye (seguridad): se vincula con código de 8 dígitos.
@@ -61,8 +61,10 @@ actualización y solución de problemas:** [CLONAR.md](CLONAR.md)
 - 👁️ **Lectura automática**: marca como leídos los mensajes que llegan (`.spam autoread on|off`).
 - 🧾 **Ayuda en un solo mensaje**: `.spam ayuda` devuelve **un único menú** con el estado y todos los comandos (no envía dos mensajes).
 - 🚨 **Denuncias internas**: `.spam reportar <numero> <motivo>` guarda cada denuncia en `storage/reportes.json` (con fecha, hora, denunciante y evidencia opcional respondiendo a una imagen) y avisa **una sola vez** al owner. `.spam reportes` las consulta (solo owner). **No se envían reportes a WhatsApp ni al número denunciado.**
+- 🧩 **Comandos propios**: `.spam agregar <nombre> | <respuesta>` crea un comando desde WhatsApp (o pega un bloque con `nombre:`, `alias:`, `descripcion:`, `respuesta:`). Admite variables `{nombre}`, `{numero}`, `{grupo}`, `{texto}`, `{hora}` y `{fecha}`. Se guardan en `storage/comandos.json`. Se listan con `.spam comandos-propios` y se borran con `.spam quitar-comando <nombre>`.
+- 🧰 **Comandos extra**: `.spam ping`, `.spam uptime`, `.spam id`, `.spam version`, `.spam comandos` y `.spam comando <nombre>` (detalle de cualquier comando).
 - 🔐 **Código de vinculación**: `.code` (o `.spam code`) muestra los 8 dígitos de esa instancia; la web permite fijar `PAIRING_CODE` al crear un subbot.
-- ✨ **Tipografía del nombre en todo el menú**: la letra negrita matemática es la misma de **𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏**. Puedes copiar los comandos tal como aparecen (`.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚`) o escribirlos normal (`.spam ayuda`): funcionan igual, con la misma lógica que Capibara.
+- ✨ **Tipografía del nombre en todo el menú**: la letra negrita matemática es la misma de **BOT SPAM 121**. Puedes copiar los comandos tal como aparecen (`.𝐬𝐩𝐚𝐦 𝐚𝐲𝐮𝐝𝐚`) o escribirlos normal (`.spam ayuda`): funcionan igual, con la misma lógica que Capibara.
 
 ---
 
@@ -130,6 +132,19 @@ Si dejas `BOT_PHONE_NUMBER` vacío, solo se muestra el QR.
 > tenga código de país (ej. `13322284862`), que el código sea el vigente y que no
 > hayas alcanzado el límite de dispositivos vinculados (WhatsApp permite 4; elimina
 > uno desde *Dispositivos vinculados*). También puedes escanear el QR de respaldo.
+
+---
+
+## 🚂 Railway
+
+El repo incluye `railway.json` (Nixpacks + `npm start`).
+
+1. En Railway: **New Project → Deploy from GitHub repo** y elige `BOT-SPAM-MAXIKLEAN`.
+2. En **Variables** agrega `BOT_PHONE_NUMBER`, `OWNER_NUMBER` y `EPHEMERAL_SESSION=false`.
+3. Usa un **Volume** montado en `/app/auth_info` y otro en `/app/storage` para no perder la sesión ni los datos.
+4. Deploy. El código de vinculación sale en los **logs** y también con `.code`.
+
+> Railway tiene límite de 4 dispositivos vinculados por número: el bot usa uno.
 
 ---
 
@@ -208,12 +223,40 @@ Todos los comandos usan el prefijo `.spam` (configurable con `BOT_PREFIX`).
 | `.spam enviados [id]` | Ver cuántos mensajes envió el bot (total o por campaña) |
 | `.spam estado` | Estado del sistema |
 | `.spam auditoria` | Registro de auditoría |
+| `.spam ping` | Latencia del bot |
+| `.spam uptime` | Tiempo encendido |
+| `.spam id` | Tu número, el chat actual y si eres owner |
+| `.spam version` | Versión del bot y del entorno |
+| `.spam comandos` | Contar comandos por categoría |
+| `.spam comando <nombre>` | Detalle de un comando |
+| `.spam agregar <nombre> \| <respuesta>` | Crear comando propio (solo owner) |
+| `.spam comandos-propios` | Listar tus comandos propios |
+| `.spam quitar-comando <nombre>` | Borrar un comando propio (solo owner) |
+| `.code` | Ver el código de vinculación de esta instancia (owner) |
 
 > 🛑 **Parar todo**: `.spam detener` frena al instante los envíos manuales y los
 > programados (incluso a mitad de una campaña). El estado se guarda, así que sigue
 > detenido aunque reinicies el bot. `.spam reanudar` lo vuelve a activar y las
 > programaciones pendientes se retoman sin haberse consumido. Solo lo puede usar
 > el `OWNER_NUMBER` (si lo configuraste).
+
+### 🧩 Crear tus propios comandos
+
+```text
+.spam agregar hola | Hola, ¿cómo estás? 👋
+
+.spam agregar
+nombre: saludar
+alias: hola, hi
+descripcion: Saluda al usuario
+solo-owner: no
+respuesta:
+¡Hola {nombre}! 👋 Escribiste: {texto}
+```
+
+Después el comando responde como cualquier otro: `.spam saludar`. Variables:
+`{nombre}`, `{numero}`, `{grupo}`, `{texto}`, `{hora}` y `{fecha}`. Usa `\n` para
+un salto de línea.
 
 ### Flujo recomendado
 
@@ -296,12 +339,15 @@ src/
 │   ├── destinos.ts
 │   ├── anuncios.ts
 │   ├── general.ts
+│   ├── extra.ts           # ping, uptime, id, version, comandos, comando
+│   ├── personalizados.ts  # agregar, comandos-propios, quitar-comando
 │   └── index.ts
 ├── services/
 │   ├── GroupService.ts
 │   ├── CampaignService.ts
 │   ├── MediaService.ts
-│   └── BroadcastService.ts
+│   ├── BroadcastService.ts
+│   └── CustomCommandService.ts  # comandos propios en storage/comandos.json
 ├── storage/Store.ts       # Persistencia JSON + auditoría
 ├── ui/menus.ts            # Menús Unicode
 ├── types/                 # Tipos TypeScript
