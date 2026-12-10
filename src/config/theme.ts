@@ -1,11 +1,11 @@
 /**
- * Identidad visual oficial de 𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏.
+ * Identidad visual oficial de BOT SPAM 121.
  * Paleta: marrón, beige y crema. Tipografía Unicode decorativa.
  */
 
 export const THEME = {
-  name: '𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧 𝟏𝟐𝟏',
-  shortName: '𝐌𝐚𝐱𝐢𝐊𝐥𝐞𝐚𝐧',
+  name: 'BOT SPAM 121',
+  shortName: 'BOT SPAM',
   version: '1.0.0',
   colors: {
     brown: '#8B5A2B',
