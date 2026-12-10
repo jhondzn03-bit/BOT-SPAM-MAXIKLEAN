@@ -3,6 +3,8 @@ import { adminCommands } from './admin';
 import { anunciosCommands } from './anuncios';
 import { codeCommands } from './code';
 import { destinosCommands } from './destinos';
+import { extraCommands } from './extra';
+import { customCommandCommands } from './personalizados';
 import { generalCommands } from './general';
 import { programacionCommands } from './programacion';
 import { reportesCommands } from './reportes';
@@ -15,6 +17,8 @@ export const commands: Command[] = [
   ...adminCommands,
   ...reportesCommands,
   ...codeCommands,
+  ...extraCommands,
+  ...customCommandCommands,
 ];
 
 /** "auditoría" -> "auditoria", "campañas" -> "campanas", etc. */

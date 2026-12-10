@@ -2,6 +2,7 @@ import type { WAMessage, WASocket } from '@whiskeysockets/baileys';
 import { findCommand } from '../commands';
 import { config } from '../config';
 import { THEME, fromBold } from '../config/theme';
+import { customCommands, renderCustom } from '../services/CustomCommandService';
 import { store } from '../storage/Store';
 import type { CommandContext } from '../types';
 import { digits, messageText, senderJid } from '../utils/helpers';
@@ -62,6 +63,31 @@ export class Handler {
     }
     const parts = rawArgs.trim().split(/\s+/).filter(Boolean);
     const command = rawCommand ? findCommand(rawCommand) : findCommand('menu');
+
+    // Comandos creados desde WhatsApp (`.spam agregar`).
+    if (!command && rawCommand) {
+      await customCommands.load();
+      const custom = customCommands.find(rawCommand);
+      if (custom) {
+        if (custom.ownerOnly && !isOwner) {
+          await this.reply(msg, `${E.lock} Este comando es solo para el propietario.`);
+          return;
+        }
+        const now = new Date();
+        await this.reply(
+          msg,
+          renderCustom(custom.response, {
+            nombre: msg.pushName || digits(sender) || 'amigo',
+            numero: digits(sender),
+            grupo: jid,
+            texto: rawArgs.trim(),
+            hora: now.toLocaleTimeString('es-MX'),
+            fecha: now.toLocaleDateString('es-MX'),
+          }),
+        );
+        return;
+      }
+    }
 
     if (!command) {
       await this.reply(msg, `${E.warn} Comando desconocido: *${rawCommand}*\n\n▸ Usa \`${config.prefix} ayuda\` para ver los comandos.`);
